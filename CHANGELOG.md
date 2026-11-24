@@ -12,6 +12,7 @@ From the maintainer's review of the tutorial, play-through, install and tiers.
 8. TUTORIAL: a legend of what each command does.
 9. The legend explains folder snapshots.
 10. 60% tier: 3 months of updates and an onboarding session, $250 total or 2 × $125.
+11. Tiers redefined: 30% processing, 60% input + output layers, 100% polished at full bandwidth.
 
 ## v0.3.1 (2026-11-23)
 Small fixes after the first Windows check and two reviews (Codex, DeepSeek).

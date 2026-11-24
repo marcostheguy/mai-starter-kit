@@ -4,7 +4,7 @@
 
 Note: some parts of the kit (the privacy gate's word lists, the examples) were written by a health-care professional, for health-care professionals. If that is not you, skip those parts; nothing else depends on them.
 
-A bare-bones, customizable second brain: about 30% of a full system, built to be bent. An Obsidian vault the AI maintains (Karpathy's LLM Wiki pattern), a rulebook it reads on message one, a daily rhythm, and one pipeline for everything you capture.
+A bare-bones, customizable second brain: about 30% of a full system (the basic processing layer; 60% adds input and output layers, 100% is the polished goal), built to be bent. An Obsidian vault the AI maintains (Karpathy's LLM Wiki pattern), a rulebook it reads on message one, a daily rhythm, and one pipeline for everything you capture.
 
 ## What it is
 - **A vault template** (`vault-template/`): Raw sources, then Wiki (summaries, concepts, entities, an index and a log the AI keeps), plus your Day-1 files: `NOW`, `AREAS`, a ledger, a daily note template, an inbox, and the morning, night, Sunday and intake prompts.
