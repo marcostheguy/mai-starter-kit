@@ -1,0 +1,70 @@
+# The ONE settings file. setup.py writes your copy as config.toml (git-ignored).
+# Every script reads paths and names from here and nowhere else.
+
+[user]
+name = "Friend"
+timezone = "UTC"                    # e.g. "America/Toronto"
+
+[paths]
+vault = "~/MyVault"                 # your Obsidian vault folder
+private_dir = "~/MyVault-private"   # cards, copies, logs: kept OUTSIDE the vault
+inbox = "Inbox"                     # folder inside the vault where captures land
+
+[modules]                           # which pieces are on
+router = true
+review = true
+reel_reader = true
+backup = true
+snapshot = false
+chat_copy = true                      # copies your chats to YOUR computer only (see docs/TUTORIAL.md)
+delta_pull = false
+ledger_data = true
+crm = true                          # the people module: scripts/crm.py
+messages = false                    # optional modules: setup asks. Default off. Not shipped in v1:
+photos = false                      #   the switches exist so your answer is kept, nothing runs yet.
+voice = false
+people = false                      # (people = pull contacts from your own messages into the CRM, later)
+models_refresh = false
+storage_check = true
+
+[models]
+classifier_provider = "offline"     # offline (rules, no network) | openrouter | anthropic
+classifier_model = ""               # empty = a cheap default; any model your provider offers
+key_name = "openrouter"             # name of the env var / keychain item that holds the key (the key is never in a file)
+escalation_threshold = 0.70         # below this confidence a card waits for you
+never_send_terms = []               # captures containing these words are never sent to a cloud model
+
+[snapshot]
+sources = []                        # folders to keep a local git history of
+repo = "~/MyVault-private/snapshots"
+
+[chat_copy]
+claude_projects_dir = "~/.claude/projects"
+
+[delta]
+topics = []                         # e.g. ["sleep research", "urban beekeeping"]
+out_dir = "~/MyVault-private/delta"
+
+[ledger]
+pages = ["LEDGER.md"]               # relative to the vault
+data_out = "~/MyVault-private/ledger/data.json"
+
+[crm]
+dir = "People"                      # folder inside the vault, one note per person
+default_cadence_days = 60           # how often you want to be in touch, unless a person says otherwise
+
+[privacy]                           # the gate every cloud call goes through (kitlib/privacy.py)
+mode = "block"                      # block = stop the send | log = let it through, record the finding
+log = true                          # private_dir/privacy/log.jsonl: categories and counts, never the text
+categories = ["never_send", "health", "id_number", "contact"]
+extra_terms = []                    # your own words that must never leave the machine (always block)
+health_terms = []                 # words to add to the built-in health list
+allow_terms = []                    # words to remove from it, if you use one innocently
+
+[backup]
+dest = "~/MyVault-backups"          # must be outside the vault
+keep = 7
+
+[reel]
+groq_key_name = "groq"
+frames = 6

@@ -1,0 +1,41 @@
+# Changelog
+
+## v0.3.1 (2026-11-23)
+Small fixes after the first Windows check and two reviews (Codex, DeepSeek).
+- `setup.py`: choosing `anthropic` now sets `key_name = "anthropic"`; checks Python 3.11+, git and gh and says plainly what to update. INSTALL says how to set an Anthropic key (Mac and Windows).
+- Windows: INSTALL step `py -3 -m pip install tzdata` (the one pip step); a one-line warning when the timezone data is missing and the local clock is used. Task Scheduler: full paths or the new `scripts/backup.cmd` wrapper.
+- `contribute.py`: also scrubs the Windows account name; catches API key and token shapes and `password: ...`; warns about uncommitted changes in the kit folder. New "How a contribution is judged" in CONTRIBUTE.
+- `folder_snapshot.py`: two sources with the same name no longer overwrite each other. `backup.py`: two backups in one minute no longer fail. `delta_pull.py`: `--dry-run` writes no privacy log. `chat_copy.py`: skips a transcript only if size and modified time both match. `reel_reader.py`: `--` before the URL; says the audio goes to Groq.
+- Docs: Windows `py -3` forms near each `python3` command; TUTORIAL section 9 says what the usage log does and does not capture.
+
+## v0.3 (2026-11-23)
+For 10 to 12 friends, installed in pairs.
+- **Usage log** (`kitlib/llm.py`): every model call appends one line (time, provider, model, tier, tokens, cost if reported, purpose; never the text) to `<vault>-private/usage/log.jsonl`. New `scripts/usage_report.py` totals it by day, provider, model, tier and purpose.
+- **`contribute.py`** reports now also hold the usage totals and a "what I changed" section: file names only, compared with `kit-manifest.json` (new: `kitlib/manifest.py`, `tools/make_manifest.py`) plus the vault's `Prompts/` and `Templates/`. Never contents.
+- **Escalation rule**: one cheap try for a review, one for a fix; a fix that fails its check goes up a model, never a second cheap try. In the rulebook (rule 10) and TUTORIAL section 9. (The kit has no model-run review or fix helper, so there is no code constant.)
+- **Buddy pairing**: install in pairs (top of INSTALL, README), `docs/BUDDIES.md` table.
+- **Cheap routines**: `scripts/day_packet.py` (no model) gathers the day into one packet; the morning, night and Sunday prompts read it first.
+- **`docs/WHY.md`**: the ideas behind the kit, linked from README and TUTORIAL.
+- **INSTALL section 7**: what happens after `git clone`, what installs itself and what you install by hand.
+- Tests: 34 to 47 and a Codex review pass (see the maintainer's notes). Cleanroom test also checks that the manifest is current.
+- Release step: run `python3 tools/make_manifest.py` after the last edit, or "what I changed" will list shipped files as yours.
+
+## v0.2 (2026-11-24)
+For 10 to 12 friends.
+- **Privacy gate** (`kitlib/privacy.py`, `scripts/privacy_check.py`): a reusable pre-send check (your own words, health-record markers, ID and card numbers, other people's contact details), block or log mode, configurable word lists, a log of categories and counts only. Wired into every cloud model call and the research-topic pull.
+- **CRM** (`scripts/crm.py`, `People/`): add, touch, due, list.
+- Optional modules messages, photos, voice, people: setup asks, default off (switches only; no importers in v0.2).
+- Chat copier now on by default; chat copies stay on your own computer (said plainly in the tutorial).
+- `scripts/contribute.py`: a scrubbed report; optionally a pull request with `gh`. See `docs/CONTRIBUTE.md`.
+- Docs: INSTALL rewritten (Mac or Windows, every install listed, GitHub CLI steps, phones as a section), new TUTORIAL (with Judgment calls) and PLAY-THROUGH. Rulebook gets Judgment calls and People.
+- Tests: 15 to 34. Leak check allows the kit's own repository address.
+
+## v0.1 (2026-11-23)
+First cut, for one first user.
+- Vault template on the LLM Wiki pattern, short rulebook template, Day-1 files, prompts (morning, night, Sunday, intake).
+- `setup.py` walk-through, `config.example.toml`, `kitlib/` shared code.
+- Scripts: `inbox_router.py` (card + five-way route + confidence), `review.py` (the one human gate), `reel_reader.py`, `backup.py`, `folder_snapshot.py`, `chat_copy.py`, `ledger_data.py`, `delta_pull.py`, `models_refresh.py`, `storage_check.py`.
+- Docs: INSTALL (Mac / Windows, iPhone / Android, Obsidian Sync) and FRONT-DOOR.
+- Tools: `scrub.py` (private-term leak check), `cleanroom_test.py`; unit tests.
+- Not verified: the two research-feed web addresses, the OpenRouter and Anthropic calls, Remote Control on Android, Windows keychain (environment variable used instead).
+- Left for later: local-model modules (vault search), messages / photos / voice, people CRM, scheduled routines, auto-research and `/promote-project`, the messaging front door.
