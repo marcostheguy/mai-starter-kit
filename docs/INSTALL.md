@@ -7,6 +7,16 @@ You will install with a buddy; the maintainer pairs you up (`BUDDIES.md` is the 
 
 Anything marked **check** was not verified while building the kit: look at it once, and tell the maintainer what you found (`scripts/contribute.py` makes that easy).
 
+## First, GitHub (so you can pull the repo)
+Install **git** and the **GitHub CLI (`gh`)** before anything else: the kit lives on GitHub, and these two let you download it.
+- `git` is the tool that downloads and tracks a folder of files. `gh` is GitHub's own command-line tool: it signs you in to GitHub once so `git clone` can reach the private kit.
+- **API keys, in two lines:** a key is a password for a service (OpenRouter, Groq and so on) that lets your scripts use it. It lives only on your computer (the OS keychain or an environment variable, section 5), never in chat, in a note, or in git.
+The steps are in section 1a (Mac) or 1b (Windows), items "Python and Git" and "GitHub CLI". Do those first, then `git clone` the kit, then come back for the rest.
+
+**Fastest way for the rest: let Claude install it.** Once Claude desktop is installed and the kit is cloned, open the kit folder in the Code tab and paste this one line:
+`start kit — please install what is missing from docs/INSTALL.md for my computer, one command at a time, and wait for my yes on each.`
+Claude checks what you have, runs the installs, and you approve each command. Installing by hand also works.
+
 ## 0. Everything to install, in one list
 | Thing | What for | Cost | Where |
 |---|---|---|---|
@@ -16,8 +26,8 @@ Anything marked **check** was not verified while building the kit: look at it on
 | Python 3.11 or newer | runs the scripts (standard library only: nothing to `pip install`, except one step on Windows, see 1b) | free | python.org |
 | Git | updates, snapshots, and sending a report | free | git-scm.com |
 | GitHub CLI (`gh`) | only if you use GitHub to send reports (`contribute.py --pr`) and to clone the kit while it is private | free | github.com/cli/cli/releases |
-| yt-dlp and ffmpeg | only for the reel reader (reads a public video without watching it) | free | brew / winget |
-| A free Groq key | only for the reel reader's transcript | free | console.groq.com |
+| yt-dlp and ffmpeg | only for the reel reader, which is part of the 60% advanced package (see TIERS.md) | free | brew / winget |
+| A free Groq key | the reel reader's transcript (60%), or speech-to-text for a voice chat | free | console.groq.com |
 | Optional: a cloud classifier key (OpenRouter or Anthropic) | smarter sorting of your inbox. Off by default (`offline`) | pay per use | openrouter.ai |
 | Optional: Todoist, Google Calendar | tasks and times live there, never in the vault | free tiers work | |
 
@@ -34,7 +44,7 @@ Nothing else. The kit itself has no dependencies: if you can run `python3 --vers
    - Sign in: `gh auth login`. Pick GitHub.com, HTTPS, and "Login with a web browser". **The one-time code is printed in Terminal on the line "First copy your one-time code"**: copy it, press Enter, paste it into the browser page, and approve.
    - (If you already use Homebrew, `brew install gh` does the same without the Gatekeeper step.)
 4b. **Timezone data (Windows only, the one pip step):** run `py -3 -m pip install tzdata`. Windows Python has no timezone database of its own; without it the kit falls back to your computer's clock (and prints a warning) instead of your configured timezone. Mac and Linux need nothing.
-5. **Reel reader tools (optional):** `brew install yt-dlp ffmpeg` (install Homebrew first from brew.sh if you do not have it).
+5. **Reel reader tools (60% advanced package only; skip for the starter kit):** `brew install yt-dlp ffmpeg` (install Homebrew first from brew.sh if you do not have it).
 6. **Get the kit:** `gh auth setup-git` then `git clone https://github.com/marcostheguy/mai-starter-kit ~/mai-starter-kit` (the repository is **private for now**: you need to have been invited, and to be signed in with `gh` first). Or unzip the download you were sent into that folder.
 7. `cd ~/mai-starter-kit && python3 setup.py` and answer the questions.
 
@@ -43,7 +53,7 @@ Nothing else. The kit itself has no dependencies: if you can run `python3 --vers
 2. **Obsidian:** download from obsidian.md.
 3. **Python:** install from python.org and tick **Add python.exe to PATH**. **Git:** install from git-scm.com. In PowerShell, `py -3 --version` should say 3.11 or higher and `git --version` should answer. (Winget also works: `winget install Python.Python.3.12`, `winget install Git.Git`. **check**)
 4. **GitHub CLI:** download the Windows `.msi` from github.com/cli/cli/releases and run it (or `winget install GitHub.cli`). Open a **new** PowerShell, `gh --version`, then `gh auth login` (GitHub.com, HTTPS, web browser). The one-time code is printed in PowerShell on the line "First copy your one-time code". **check** on your machine.
-5. **Reel reader tools (optional):** `winget install yt-dlp.yt-dlp Gyan.FFmpeg` **check**.
+5. **Reel reader tools (60% advanced package only; skip for the starter kit):** `winget install yt-dlp.yt-dlp Gyan.FFmpeg` **check**.
 6. **Get the kit:** `gh auth setup-git`, then `git clone https://github.com/marcostheguy/mai-starter-kit $env:USERPROFILE\mai-starter-kit` (private for now: you need an invitation). Or unzip what you were sent there.
 7. `cd $env:USERPROFILE\mai-starter-kit; py -3 setup.py`. Everywhere below, read `python3` as `py -3`.
 
@@ -65,18 +75,23 @@ Phones are not installs of the kit. Two apps, nothing else:
 Tasks and times: the Todoist and Google Calendar apps, as usual.
 The computer must be on and awake for the phone to reach it.
 
-## 5. Keys (only if you use a cloud classifier or the reel reader)
-Keys never go in a file, a note, or the kit folder.
+## 5. Keys (only if you use a cloud classifier, a voice chat or the reel reader)
+Keys never go in a file, a note, or the kit folder. Where to get each one (the site names are real; menus change, so **check** what you see):
+- **OpenRouter** (one key, many models, pay per use): sign up at openrouter.ai, add a little credit, open your account menu, **Keys**, **Create key**. Copy it once; it is shown once. Put it in your keychain as `openrouter` (below). In `config.toml` set `classifier_provider = "openrouter"` and `key_name = "openrouter"`.
+- **Groq** (free tier, fast speech-to-text): sign up at console.groq.com, open **API Keys**, **Create API Key**, copy it. Keychain name `groq`; the reel reader reads it from `[reel] groq_key_name`.
+- **OpenCode** (a coding assistant that can use many models; an optional extra): check opencode.ai for its sign-in. It either signs in through its own app or takes the same OpenRouter key. The kit has no OpenCode setting; it needs no kit config.
+- **Anthropic** (only if you pick it as classifier): console.anthropic.com, **API keys**.
+Store them as follows.
 - **Mac:** `security add-generic-password -s groq -a "$USER" -w <your key>` (same for `openrouter`).
 - **Windows:** `setx GROQ_API_KEY "<your key>"` (and `OPENROUTER_API_KEY`), then open a new PowerShell window.
 - **Anthropic key** (only if you set `classifier_provider = "anthropic"`; setup then writes `key_name = "anthropic"`): Mac `security add-generic-password -s anthropic -a "$USER" -w <your key>`. Windows `setx ANTHROPIC_API_KEY "<your key>"`, then open a new PowerShell window. For OpenRouter the names are `openrouter` and `OPENROUTER_API_KEY`.
 - Anywhere: set the environment variable. The names the scripts look for are shown when a key is missing.
-Get free keys at console.groq.com and openrouter.ai. Cost is yours: look at a model's price before you pick it. Every cloud call goes through the privacy gate first (docs/TUTORIAL.md, "The privacy gate").
+Cost is yours: look at a model's price before you pick it. Every cloud call goes through the privacy gate first (docs/TUTORIAL.md, "The privacy gate").
 
 ## 6. Overnight and routines
-Routines are prompts you run (morning, night, Sunday) or scripts you schedule. v0.3 does not schedule anything for you.
+Routines are prompts you run (morning, night, Sunday) or scripts you schedule. The kit does not schedule anything for you.
 - Each prompt starts by running `scripts/day_packet.py` (no model, no cost) and reading the one file it writes, in `<vault>-private/packets/`. The assistant runs it for you. To try it: `python3 scripts/day_packet.py morning --dry-run`. The packet never leaves your computer.
-- Mac: `cron` or launchd. Windows: Task Scheduler. Task Scheduler starts programs in `C:\Windows\System32`, so a relative `scripts\backup.py` is not found. Use the wrapper `scripts\backup.cmd`, which moves into the kit folder first: Action "Start a program", Program/script `C:\full\path\to\mai-starter-kit\scripts\backup.cmd` (Start in: the kit folder). Or give full paths for both: `C:\Windows\py.exe` with arguments `-3 C:\full\path\to\mai-starter-kit\scripts\backup.py` and Start in the kit folder. **check** on your machine.
+- Two options (TUTORIAL section 3b): timer scripts, or Claude routines. Routines often do not fire on their own in practice, so expect to ask for them by hand. Timer scripts: Mac `cron` or launchd. Windows: Task Scheduler. Task Scheduler starts programs in `C:\Windows\System32`, so a relative `scripts\backup.py` is not found. Use the wrapper `scripts\backup.cmd`, which moves into the kit folder first: Action "Start a program", Program/script `C:\full\path\to\mai-starter-kit\scripts\backup.cmd` (Start in: the kit folder). Or give full paths for both: `C:\Windows\py.exe` with arguments `-3 C:\full\path\to\mai-starter-kit\scripts\backup.py` and Start in the kit folder. **check** on your machine.
 - The computer must be on and awake: a closed laptop runs nothing. Say what a routine costs in usage before you schedule it.
 
 ## 7. Check it worked, and what happens after `git clone`
@@ -84,7 +99,7 @@ Routines are prompts you run (morning, night, Sunday) or scripts you schedule. v
 1. **You run `python3 setup.py`** (Windows: `py -3 setup.py`) from inside the kit folder. It asks seven questions, then does exactly two things: writes `config.toml` next to it, and builds your vault from `vault-template/` (about 20 files, plus the `Inbox/_processed`, `Inbox/_dropped`, `Review` and `Routed` folders). It never overwrites a file that exists, so running it again is safe. It does not touch Obsidian, the Claude app, your keys or your task apps.
 2. **The private folder** (`<vault>-private`) does not exist yet. Each script creates it the first time it needs it (cards, packets, usage log, chat copies). Nothing to do.
 3. **You open the vault by hand**: Obsidian (Open folder as vault), then the Claude desktop app, Code tab, same folder, then type `start`.
-4. **You install by hand, one by one**: Claude desktop, Obsidian, Python, Git (section 0 lists them). Only if you want those features: GitHub CLI (`gh`), yt-dlp and ffmpeg (reel reader), a Groq key, a classifier key, Obsidian Sync, the phone apps. The kit itself needs no `pip install` (Windows only: `py -3 -m pip install tzdata`, step 4b in section 1b).
+4. **You install by hand, one by one (or ask Claude to do it, see the one-line paste near the top)**: Claude desktop, Obsidian, Python, Git (section 0 lists them). Only if you want those features: GitHub CLI (`gh`), yt-dlp and ffmpeg (reel reader), a Groq key, a classifier key, Obsidian Sync, the phone apps. The kit itself needs no `pip install` (Windows only: `py -3 -m pip install tzdata`, step 4b in section 1b).
 5. **What runs with no setup beyond step 1** (offline, free): `inbox_router.py`, `review.py`, `crm.py`, `day_packet.py`, `usage_report.py`, `backup.py`, `storage_check.py`, `privacy_check.py`, `contribute.py`. **What needs something you installed or a key:** `reel_reader.py` (yt-dlp, ffmpeg, a Groq key), a cloud classifier (a key, and you switch it on in `config.toml`), `contribute.py --pr` (`gh`).
 
 `python3 tools/cleanroom_test.py` copies the kit to a temp folder and tests it end to end. `python3 -m unittest discover tests` runs the unit tests.

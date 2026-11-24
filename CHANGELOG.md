@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.3.2 (2026-11-24)
+From the maintainer's review of the tutorial, play-through, install and tiers.
+1. Health content: a note in README and TUTORIAL that those parts are written for health-care professionals.
+2. Routines: TUTORIAL section 3b gives two options (timer scripts, or Claude routines) and the honest caveat that routines often do not fire on their own, so ask by hand.
+3. Answers from the code, in TUTORIAL: the privacy gate is automatic for what the kit's scripts send (block mode by default; not a filter on your own Claude chats); `contribute.py` is run by hand; the usage log holds only the kit's own model calls, and contribute reads totals only from it, never your Claude chats.
+4. `start kit`: new root `CLAUDE.md` so Claude reads the docs in order and walks tutorial, install, play-through; first lines of README say so.
+5. INSTALL: GitHub (git and `gh`) first, plain lines on `gh` and API keys; one line to let Claude do the installs; how to get OpenRouter, Groq and OpenCode keys.
+6. Reel reader is now a 60% "advanced" feature in the docs and TIERS (code file left in place: tests, setup and the cleanroom test depend on it).
+7. TIERS: basic Kokoro voice chat instructions in the 30% tier (Haiku on top, deeper models below, Mac Mini, Hermes or Jarvis-style alternatives); optimized voice chat in the 60% tier.
+8. TUTORIAL: a legend of what each command does.
+9. The legend explains folder snapshots.
+10. 60% tier: 3 months of updates and an onboarding session, $250 total or 2 × $125.
+
 ## v0.3.1 (2026-11-23)
 Small fixes after the first Windows check and two reviews (Codex, DeepSeek).
 - `setup.py`: choosing `anthropic` now sets `key_name = "anthropic"`; checks Python 3.11+, git and gh and says plainly what to update. INSTALL says how to set an Anthropic key (Mac and Windows).

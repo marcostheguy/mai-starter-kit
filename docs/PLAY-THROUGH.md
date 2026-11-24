@@ -1,5 +1,7 @@
 # Play-through: your first day, step by step
 
+(Or type `start kit` in the Claude desktop app, Code tab, opened on this folder: Claude walks you through these steps.)
+
 Follow this in order, with the kit installed (`INSTALL.md`) and the vault open in Obsidian and in the Claude desktop app (Code tab). Each step says what you do, what you should see, and what to tell the maintainer if you do not. About 45 minutes. **Narrate out loud as you go** (or write down) every point where you hesitate: that is the data this walk is for.
 
 Before you start, write down the time and your computer (Mac or PC). Every "Expect" below is what should happen; if it does not, stop and note the exact words on the screen.
@@ -43,7 +45,7 @@ Expect: it lists a "contact" and a "health" finding with counts and says it woul
 Look at: was that what you expected a privacy check to do? What would you want it to catch that it did not?
 
 ## Step 9: the night routine (5 min)
-Do: in the chat type `night`.
+Do: in the chat type `night`. (It does not start on its own; you ask. Routines on a timer are optional: TUTORIAL section 3b.)
 Expect: the assistant asks about your day, files your answers as your words, writes a summary, shows tomorrow, and stops.
 Look at: did it put words in your mouth anywhere? That should not happen: your words are yours.
 
@@ -52,7 +54,7 @@ Do: `python3 scripts/chat_copy.py`, then look in `<vault>-private/chat_copy/read
 Expect: markdown copies of your chats, on your own computer only.
 
 ## Step 11: send the maintainer your notes (5 min)
-Do: `python3 scripts/contribute.py` and answer the three questions with what you wrote down while narrating. Read the report it prints. Then either send the file it names, or (if you use GitHub) re-run with `--pr`.
+Do: run `python3 scripts/contribute.py` by hand (nothing runs it for you) and answer the three questions with what you wrote down while narrating. Read the report it prints. Then either send the file it names, or (if you use GitHub) re-run with `--pr`.
 Expect: nothing leaves your computer until you do that last step.
 
 ## Done

@@ -1,6 +1,8 @@
 # Tutorial: how the kit works, front to back
 
-Read this once, then do the guided first day in `PLAY-THROUGH.md`. About 15 minutes.
+Read this once, then do the guided first day in `PLAY-THROUGH.md`. About 15 minutes. (Or open this folder in the Claude desktop app and type `start kit`: Claude walks you through the docs.)
+
+**A note on health content.** The kit's author works in health care, so some parts (the privacy gate's health-record markers, the rule about no health records in the vault, the judgment-calls section) are written for health-care professionals. If you are not one, you can skim them. The rest of the kit does not depend on them.
 
 ## 1. What you are building
 A folder of notes (an Obsidian **vault**) that an AI assistant (Claude, in the desktop app) helps you keep. You write and decide. The assistant sorts, summarizes, links and keeps the books. It follows one rulebook, `CLAUDE.md`, in the vault. It reads it at the start of every chat, so you never re-explain yourself.
@@ -29,7 +31,14 @@ You open the Claude desktop app (Code tab) on the vault folder and say one word:
 - `night`: close the day.
 - `sunday`: the weekly review.
 One new chat a day. The prompts behind these words are in `Prompts/`: they are yours to edit.
+**Do you have to say the words?** Yes, by default. Nothing starts by itself: you type `start`, `inbox`, `night` or `sunday` (the assistant may also pick one up from context, such as "let's sort my inbox", but do not count on it). Section 3b shows how to make them run on their own.
 **Cheap routines: the packet.** Before each routine, the prompt has the assistant run `scripts/day_packet.py` (morning, night or sunday). It is a small script with no model in it: it gathers today's daily note, `NOW.md`, the open ledger rows, the Inbox file names, who is due in your People folder and the cards waiting for review into one file in your private folder, and the assistant reads that one file instead of opening each note. It costs nothing to run and saves the assistant many file reads. You can run it yourself and read it: `python3 scripts/day_packet.py morning --dry-run` (Windows: `py -3 scripts\day_packet.py morning --dry-run`; read every `python3` in this tutorial as `py -3` there).
+
+## 3b. Routines on their own: two options
+Both are optional. Pick one, or neither.
+- **Option A: timer scripts.** A scheduled job on your computer runs a script at a set time: launchd (or cron) on a Mac, Task Scheduler on Windows (see `INSTALL.md`, section 6). Good for the no-model scripts: `day_packet.py`, `backup.py`, `storage_check.py`, `inbox_router.py`. The computer must be on and awake.
+- **Option B: Claude routines.** Unpack the same steps into Claude Code routines (scheduled tasks in the Claude desktop app): one routine per prompt in `Prompts/` (morning, night, Sunday), each told to run `scripts/day_packet.py` first. Ask the assistant to set them up for you and say what each will cost in usage first.
+**A caveat, honestly:** the kit's author has had a lot of trouble getting routines to fire on their own. In practice he usually asks for them by hand (`start`, `night`). Treat a routine as a nice extra and check it ran. Typing the word always works.
 
 ## 4. The capture spine (Inbox to Shipped)
 Capture anything into `Inbox/` (a text or markdown file; from the phone, a note in that folder). Then:
@@ -48,6 +57,7 @@ Not in v1: pulling people from your messages, photos or voice. Setup asks about 
 `scripts/chat_copy.py` keeps a copy of your Claude Code chats (they are cleared after about 30 days otherwise) in your private folder, as the raw files and as readable markdown. It is on by default. **It never uploads anything**: the copies live only on your own computer, in `<vault>-private/chat_copy`, outside the vault so Obsidian Sync does not carry them. Nobody else, including the maintainer, sees them. Delete that folder any time. After an app update, open one readable copy to check the format still reads well.
 
 ## 7. The privacy gate
+**Is it automatic?** For everything the kit's own scripts send, yes. The one door is `privacy.gate()` in `kitlib/privacy.py`. Every model call goes through it (`kitlib/llm.py`), and so does the research-topic pull (`delta_pull.py`). You do not run it for those. It is **not** a filter on your own chats with Claude: it only sees what a kit script sends. `privacy_check.py` is the by-hand version for any file. (The reel reader sends the audio of a public video to Groq for a transcript and does not go through the gate.) The default mode is **block**.
 Before any text goes to a cloud model or a web service, a script calls the gate (`kitlib/privacy.py`). It looks for four things: your own never-send words, health-care record markers, ID and card numbers, and other people's contact details (emails, phone numbers, street addresses, birth dates).
 - **block** mode (the default) stops the send and the item stays on your machine, flagged for you. **log** mode lets it through but records what it found. Words from your own never-send list always block.
 - It logs categories and counts, never the words themselves (`<vault>-private/privacy/log.jsonl`).
@@ -69,12 +79,25 @@ Big jobs cost usage on your Claude plan. The rulebook tells the assistant to say
 **Your usage log:** every model call the kit's scripts make adds one line to `<vault>-private/usage/log.jsonl`.
 - **What it captures:** the time, the provider, the model, the tier (cheap or a step up), tokens in and tokens out, the cost when the provider reports it (OpenRouter does; Anthropic does not, so it says "cost not reported"), a short purpose such as `classify`, and whether the call worked (`ok`). A failed call is logged too.
 - **What it never captures:** the prompt, the reply, or any text from your notes. A call the privacy gate blocked is not logged at all, because nothing was sent. Your Claude chats are not in it: they are not made by the kit's scripts, and your plan page meters them.
-- **How to read it:** `python3 scripts/usage_report.py` (Windows: `py -3 scripts\usage_report.py`) reads that file and totals the calls, tokens and cost by day, provider, model, tier and purpose. Add `--days 7` for the last week. `contribute.py` puts the same totals (never single lines) in your report.
+- **How to read it:** `python3 scripts/usage_report.py` (Windows: `py -3 scripts\usage_report.py`) reads that file and totals the calls, tokens and cost by day, provider, model, tier and purpose. Add `--days 7` for the last week. `contribute.py` puts the same totals (never single lines) in your report. The totals come only from this log, which only the kit's own calls write. Contribute does not read your Claude chats.
 
 ## 10. Helping improve the kit (about 5 minutes, optional)
-Run `python3 scripts/contribute.py` (Windows: `py -3 scripts\contribute.py`) after a week. It asks three questions (what you changed, what confused you, what worked), adds counts only, scrubs your name, paths, emails, phone numbers and the names in your People folder, refuses if anything health-related is left, and shows you the report. It writes a file; nothing leaves your computer until you send that file or open a pull request. See `CONTRIBUTE.md`.
+`contribute.py` is run by you, by hand; nothing runs it for you and nothing sends it. Run `python3 scripts/contribute.py` (Windows: `py -3 scripts\contribute.py`) after a week. It asks three questions (what you changed, what confused you, what worked), adds counts only, scrubs your name, paths, emails, phone numbers and the names in your People folder, refuses if anything health-related is left, and shows you the report. It writes a file; nothing leaves your computer until you send that file or open a pull request. See `CONTRIBUTE.md`.
 
 ## 11. When something looks wrong
 - Run `python3 tools/cleanroom_test.py`: it proves a fresh copy works.
 - `config problem` or `module is off`: see `INSTALL.md`, Troubleshooting.
 - Anything unclear in this tutorial is a bug in the tutorial: say so in your report.
+
+## Legend: what each command does
+Run each one as `python3 scripts/<name>.py` (Windows: `py -3 scripts\<name>.py`). Every script also takes `--help` and `--dry-run`.
+- **inbox** (`inbox_router.py`): turns each capture in `Inbox/` into a card (what it is, where it goes, confidence). Sure ones are routed; unsure ones wait for review. Or just type `inbox` in the chat.
+- **review** (`review.py page`): writes the one review page of cards that need your yes. You answer in chat, for example `ok 1 3; drop 2`.
+- **CRM** (`crm.py`): one note per person. `add`, `touch` (log contact), `due` (who is overdue), `list`.
+- **day packet** (`day_packet.py morning|night|sunday`): no model. Gathers the day (daily note, NOW, ledger, inbox names, who is due, cards waiting) into one small file the assistant reads instead of many notes.
+- **usage report** (`usage_report.py`): totals of the model calls the kit's scripts made (tokens, cost where reported), by day, provider and model. Add `--days 7`.
+- **backup** (`backup.py`): copies your vault to a dated backup folder. Nothing is deleted.
+- **storage check** (`storage_check.py`): shows how much disk the vault and the private folder use, and warns if it is low.
+- **privacy check** (`privacy_check.py some-file.md`): scans a file the way the gate would and lists categories and counts, never the words.
+- **contribute** (`contribute.py`): you run it by hand. Writes a scrubbed report (your three answers, counts, usage totals, changed file names). Nothing is sent until you send the file or use `--pr`.
+- **folder snapshot** (`folder_snapshot.py`): a local git history of folders you list under `[snapshot] sources` in `config.toml` (your scripts, a research folder). It copies small text and code files into a separate repo folder and commits when something changed, so you can see what changed and when and go back. It never pushes anywhere, and it is off by default (`snapshot = false`). It is not a backup of your vault; use `backup.py` for that.

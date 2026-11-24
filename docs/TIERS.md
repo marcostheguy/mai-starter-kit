@@ -7,16 +7,26 @@ Everything in this repository. Python standard library only, so it runs the same
 - The vault template, a short rulebook, and the morning, night and Sunday routines (with the no-model day packet).
 - The inbox router and the one review gate.
 - A CRM: one page per person in `People/` (`scripts/crm.py`: add, touch, due, list).
-- The privacy gate, the chat copier, backups, folder snapshots, the reel reader.
+- The privacy gate, the chat copier, backups, folder snapshots.
+- **Voice chat, the basic version** (instructions only, below).
 - The usage log, and `contribute.py` to send improvements back.
 
-## 60%: the paid tier
-A founding contribution: $500 once, or 2 × $250, or 5 × $100.
+### The basic voice chat (30%, instructions only)
+The kit does not ship a voice program. It points you to one you build in about an hour:
+1. **Speech out:** install Kokoro, a free open voice model that runs on your own computer (search "Kokoro TTS" on GitHub or Hugging Face; many small wrappers exist). **Check** the current install steps there: they change.
+2. **Speech in:** any speech-to-text (Whisper running locally, or a cloud one such as Groq's).
+3. **The brain, in layers:** Claude Haiku answers first, because it is fast and cheap. Anything harder is handed down to a deeper model (Sonnet or Opus, or a cheaper model through OpenRouter). Haiku is the upper layer; the deeper models sit under it.
+4. **Plug it into Claude:** the voice program sends what you said as text to Claude (the API, or Claude Code) and speaks the reply.
+Caveats: this works best on a **Mac Mini** (or another computer that stays on and has memory to spare). A voice that listens all day and can act is a security risk: keep it out of your private folders. If you do not care about that, you can use the Hermes agent voice or a "Jarvis"-style voice project instead and plug that in. Run text through the privacy gate before it leaves your machine (`privacy.gate`).
+
+## 60%: the paid tier ("advanced")
+**$250 total, or 2 × $125.** It includes **3 months of updates** and **an onboarding session**.
+- **The advanced package:** everything below, plus the **reel reader** (`scripts/reel_reader.py`, reads a public video without watching it; needs yt-dlp, ffmpeg and a Groq key). The code file ships in the repository today, but it is a 60% feature: treat it as part of this tier, not the starter kit. The package also carries the four guide documents (TUTORIAL, PLAY-THROUGH, INSTALL, this page) and a walk-through of the advanced setup.
+- **Voice chat, the optimized version (second stage):** the basic voice chat above, upgraded: all your skills wired in, so it can do whatever you ask at any time. The 30% tier only points you to how to get your own voice chat.
 - **Outputs:** turn your notes into video (HTML to video), voiceover and graphics.
 - **The canvas:** one unlimited canvas over your notes, plans and projects, once it is polished.
-- **Voice chat** with your assistant.
 - **Messaging:** read your chats in one place and send messages through a messaging hub (one app that holds all your chats). Every send waits for your yes.
-- Regular core upgrades, curated contributions from the group, and an onboarding session. The exact terms are to be decided.
+- Core upgrades for 3 months, curated contributions from the group, and the onboarding session for everything else.
 
 ## 100%: the long arc
 Where it is heading, with no end point: a world you can walk through instead of a list of files, assistants that answer live, and whatever the group builds next.
