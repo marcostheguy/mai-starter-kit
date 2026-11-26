@@ -129,4 +129,5 @@ Nothing is scheduled by default. The kit does not run in the background.
 | Build log (`build_log.py`, automatic) | every time you run any kit script, plus `contribute.py` (checks names and fingerprints only) |
 | Chat copy (`chat_copy.py`) | only when you run it, or when you set a timer (TUTORIAL 3b) |
 | Chat audit (`chat_audit.py`) | only when you run it, or on a timer |
+| Schedules (`schedules.py status`) | only when you run it; it reads, never schedules (TUTORIAL 3c turns each schedule on, one at a time) |
 | Contribute (`contribute.py`) | only when you run it; nothing is sent without your typed yes |

@@ -4,7 +4,8 @@
 1. **Build log** (`scripts/build_log.py`, `kitlib/buildlog.py`): runs on every kit script start and in `contribute.py`. Records, by name and fingerprint only, kit files you changed, scripts or tools you added, vault Prompts/Templates edits, new Claude skills, MCP server names, and git repos under `[build_log] repo_roots`. Writes `build log/log.jsonl` and `build log.md` in your private folder. `build_log.py why "..."` adds a one-line reason.
 2. **Chat audit** (`scripts/chat_audit.py`): counts from your chat copies (chats per day, turns, asks spotted, how many look routed). Optional `--model` mood line from a model on your own computer (`llm.chat_local`, localhost only). Never uploads.
 3. **`contribute.py`** now builds a distillation of your logs: usage totals, build log entries (with your why lines) and chat audit counts, scrubbed as before. The pull request still needs a typed yes.
-4. Docs: "your notes" defined as the three typed answers; a table of how often each piece runs (INSTALL).
+4. **Turn the schedules on, one at a time** (TUTORIAL 3c): every piece that can run on a schedule (morning, night and Sunday prompts, chat_copy, chat_audit, usage_report, delta_pull, backup, storage_check, models_refresh) with what it does for you, a suggested time, the Mac launchd, Windows Task Scheduler and Claude routine setup, and how to check it ran. New `scripts/schedules.py` (`status` shows last run and flags late pieces; `hint NAME` prints the exact setup; `list`). Scripts now leave a time stamp in `<private>/stamps/` (a time, nothing else).
+5. Docs: "your notes" defined as the three typed answers; a table of how often each piece runs (INSTALL).
 
 ## v0.3.4 (2026-11-26)
 1. TUTORIAL section 9b: seven examples of maxing out your bandwidth in finance and business (your strategy as a routine, a market brief, a lead engine, a ledger per deal, read everything once, a decision log, run five and keep one), and what always stays yours.

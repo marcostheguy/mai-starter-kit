@@ -31,7 +31,7 @@ You open the Claude desktop app (Code tab) on the vault folder and say one word:
 - `night`: close the day.
 - `sunday`: the weekly review.
 One new chat a day. The prompts behind these words are in `Prompts/`: they are yours to edit.
-**Do you have to say the words?** Yes, by default. Nothing starts by itself: you type `start`, `inbox`, `night` or `sunday` (the assistant may also pick one up from context, such as "let's sort my inbox", but do not count on it). Section 3b shows how to make them run on their own.
+**Do you have to say the words?** Yes, by default. Nothing starts by itself: you type `start`, `inbox`, `night` or `sunday` (the assistant may also pick one up from context, such as "let's sort my inbox", but do not count on it). Sections 3b and 3c show how to make them run on their own.
 **Cheap routines: the packet.** Before each routine, the prompt has the assistant run `scripts/day_packet.py` (morning, night or sunday). It is a small script with no model in it: it gathers today's daily note, `NOW.md`, the open ledger rows, the Inbox file names, who is due in your People folder and the cards waiting for review into one file in your private folder, and the assistant reads that one file instead of opening each note. It costs nothing to run and saves the assistant many file reads. You can run it yourself and read it: `python3 scripts/day_packet.py morning --dry-run` (Windows: `py -3 scripts\day_packet.py morning --dry-run`; read every `python3` in this tutorial as `py -3` there).
 
 ## 3b. Routines on their own: two options
@@ -39,6 +39,83 @@ Both are optional. Pick one, or neither.
 - **Option A: timer scripts.** A scheduled job on your computer runs a script at a set time: launchd (or cron) on a Mac, Task Scheduler on Windows (see `INSTALL.md`, section 6). Good for the no-model scripts: `day_packet.py`, `backup.py`, `storage_check.py`, `inbox_router.py`. The computer must be on and awake.
 - **Option B: Claude routines.** Unpack the same steps into Claude Code routines (scheduled tasks in the Claude desktop app): one routine per prompt in `Prompts/` (morning, night, Sunday), each told to run `scripts/day_packet.py` first. Ask the assistant to set them up for you and say what each will cost in usage first.
 **A caveat, honestly:** the kit's author has had a lot of trouble getting routines to fire on their own. In practice he usually asks for them by hand (`start`, `night`). Treat a routine as a nice extra and check it ran. Typing the word always works.
+
+## 3c. Turn the schedules on, one at a time
+Do this in one sitting, in this order, and do not move to the next piece until `python3 scripts/schedules.py status` shows the one you just set up as `ok` (run its command once by hand first, so there is a first run to see). Nothing here is on until you do it; the tool that checks it is `schedules.py status` (Windows: `py -3 scripts\schedules.py status`). It lists every piece below with when it last ran and says LATE if it missed its time.
+**The build log needs no schedule.** It checks itself every time any kit script runs.
+**For every piece, `python3 scripts/schedules.py hint NAME` prints the exact setup for your own folders:** the Mac launchd file (save it in `~/Library/LaunchAgents/`, then `launchctl load` it), the Windows Task Scheduler one-liner (`schtasks`), and the Claude routine text. Below, each piece says what it does for you, when to run it, and how to check it. Output of timer runs lands in `<vault>-private/logs/NAME.log`. The computer must be on and awake at that time; a missed run shows as LATE, and running the command by hand fixes it. Claude routines may not fire on their own (see 3b): if `status` says LATE, ask for it by hand.
+
+### Step 1: morning
+- **What it does for you:** gathers your day into one small file for the morning prompt (an assistant prompt: the timer only prepares its packet, a Claude routine runs the whole prompt).
+- **When:** daily 07:00.
+- **Run it once now:** `python3 scripts/day_packet.py morning`
+- **Set it up:** `python3 scripts/schedules.py hint morning`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `morning  ok`, and a file `<date> morning.md` is in `<vault>-private/packets/`.
+
+### Step 2: night
+- **What it does for you:** gathers the day for the night prompt (an assistant prompt: the timer only prepares its packet, a Claude routine runs the whole prompt).
+- **When:** daily 21:30.
+- **Run it once now:** `python3 scripts/day_packet.py night`
+- **Set it up:** `python3 scripts/schedules.py hint night`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `night  ok`, and a file `<date> night.md` is in `<vault>-private/packets/`.
+
+### Step 3: sunday
+- **What it does for you:** gathers the week for the Sunday reset (an assistant prompt: the timer only prepares its packet, a Claude routine runs the whole prompt).
+- **When:** Sundays 09:00.
+- **Run it once now:** `python3 scripts/day_packet.py sunday`
+- **Set it up:** `python3 scripts/schedules.py hint sunday`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `sunday  ok`, and a file `<date> sunday.md` is in `<vault>-private/packets/`.
+
+### Step 4: chat_copy
+- **What it does for you:** keeps your Claude chats past the 30-day clean-up.
+- **When:** daily 22:00.
+- **Run it once now:** `python3 scripts/chat_copy.py`
+- **Set it up:** `python3 scripts/schedules.py hint chat_copy`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `chat_copy  ok`, and new files appear in `<vault>-private/chat_copy/`.
+
+### Step 5: chat_audit
+- **What it does for you:** counts your chats and asks, so dropped asks show up.
+- **When:** Sundays 22:15.
+- **Run it once now:** `python3 scripts/chat_audit.py`
+- **Set it up:** `python3 scripts/schedules.py hint chat_audit`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `chat_audit  ok`, and `<vault>-private/chat_audit/chat audit.md` has a fresh table.
+
+### Step 6: usage_report
+- **What it does for you:** totals what your model calls cost this week.
+- **When:** Sundays 09:30.
+- **Run it once now:** `python3 scripts/usage_report.py --days 7`
+- **Set it up:** `python3 scripts/schedules.py hint usage_report`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `usage_report  ok`, and the log `<vault>-private/logs/usage_report.log` has the week's totals.
+
+### Step 7: delta_pull
+- **What it does for you:** pulls new public research on your topics. Off by default: turn on `delta_pull = true` under `[modules]` in `config.toml` first.
+- **When:** daily 06:30.
+- **Run it once now:** `python3 scripts/delta_pull.py`
+- **Set it up:** `python3 scripts/schedules.py hint delta_pull`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `delta_pull  ok`, and a `delta <date>.csv` is in your delta folder.
+
+### Step 8: backup
+- **What it does for you:** copies your vault to a dated backup folder.
+- **When:** daily 23:00.
+- **Run it once now:** `python3 scripts/backup.py --prune`
+- **Set it up:** `python3 scripts/schedules.py hint backup`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `backup  ok`, and a new dated folder is in your backup folder.
+
+### Step 9: storage_check
+- **What it does for you:** checks disk space and broken links.
+- **When:** Sundays 08:00.
+- **Run it once now:** `python3 scripts/storage_check.py`
+- **Set it up:** `python3 scripts/schedules.py hint storage_check`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `storage_check  ok`, and the log `<vault>-private/logs/storage_check.log` shows free disk and broken links.
+
+### Step 10: models_refresh
+- **What it does for you:** lists the free models that are available. Off by default: turn on `models_refresh = true` under `[modules]` in `config.toml` first.
+- **When:** Mondays 07:00.
+- **Run it once now:** `python3 scripts/models_refresh.py`
+- **Set it up:** `python3 scripts/schedules.py hint models_refresh`, then follow its Mac, Windows or Claude routine part (pick one).
+- **Check it ran:** `python3 scripts/schedules.py status` shows `models_refresh  ok`, and a `free models <date>.md` is in `<vault>-private/models/`.
+
+When every row of `status` says `ok` (or `off` for pieces you chose not to use), you are done. Run `status` again after a week: anything LATE is the thing to fix first.
 
 ## 4. The capture spine (Inbox to Shipped)
 Capture anything into `Inbox/` (a text or markdown file; from the phone, a note in that folder). Then:
@@ -113,6 +190,7 @@ Run each one as `python3 scripts/<name>.py` (Windows: `py -3 scripts\<name>.py`)
 - **storage check** (`storage_check.py`): shows how much disk the vault and the private folder use, and warns if it is low.
 - **privacy check** (`privacy_check.py some-file.md`): scans a file the way the gate would and lists categories and counts, never the words.
 - **contribute** (`contribute.py`): you run it by hand. Writes a scrubbed report (your three answers, counts, usage totals, changed file names). Nothing is sent until you send the file or use `--pr`.
+- **schedules** (`schedules.py status|hint NAME|list`): shows every piece that can run on a schedule, when it last ran, and which are late; `hint` prints the exact timer setup. See 3c.
 - **build log** (`build_log.py`): a running record of what you change in and around the kit (names and dates, never contents). It checks by itself every time a kit script runs. Add a reason with `build_log.py why "..."`.
 - **chat audit** (`chat_audit.py`): counts of your copied chats (per day, asks spotted, how many look routed). Local only; `--model` uses a model on your own computer.
 - **folder snapshot** (`folder_snapshot.py`): a local git history of folders you list under `[snapshot] sources` in `config.toml` (your scripts, a research folder). It copies small text and code files into a separate repo folder and commits when something changed, so you can see what changed and when and go back. It never pushes anywhere, and it is off by default (`snapshot = false`). It is not a backup of your vault; use `backup.py` for that.

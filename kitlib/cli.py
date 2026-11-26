@@ -27,6 +27,12 @@ def start(p, module=None, argv=None):
         buildlog.check(cfg)
     except Exception:
         pass
+    if not args.dry_run:
+        try:
+            from . import stamps
+            stamps.write(cfg, pathlib.Path(sys._getframe(1).f_globals.get("__file__") or sys.argv[0]).stem)
+        except Exception:
+            pass
     if module and not C.module_on(cfg, module) and not args.dry_run:
         print("module '%s' is off in %s. Turn it on there to run it." % (module, cfg["_path"]))
         sys.exit(0)

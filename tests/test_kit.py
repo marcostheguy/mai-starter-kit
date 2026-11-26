@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from kitlib import cards, config as C, llm, privacy  # noqa: E402
-import inbox_router, review, crm, contribute, usage_report, day_packet, chat_audit  # noqa: E402
+import schedules, inbox_router, review, crm, contribute, usage_report, day_packet, chat_audit  # noqa: E402
 from kitlib import manifest, buildlog  # noqa: E402
 
 
@@ -859,6 +859,36 @@ class V035Tests(unittest.TestCase):
             self.assertIn("added a sleep prompt", text)
             self.assertIn("asks spotted: 7", text)
             self.assertIn("## Model usage", text)
+
+    def test_schedules_status_flags_late_and_docs_cover_every_piece(self):
+        import datetime
+        from kitlib import stamps
+        with tempfile.TemporaryDirectory() as t:
+            cfg, _, p = make_cfg(t)
+            rows = {r[0]: r for r in schedules.status(cfg)}
+            self.assertEqual(rows["chat_copy"][1], "never")
+            self.assertEqual(rows["delta_pull"][1], "off")
+            stamps.write(cfg, "chat_copy")
+            self.assertEqual({r[0]: r for r in schedules.status(cfg)}["chat_copy"][1], "ok")
+            later = datetime.datetime.now() + datetime.timedelta(hours=30)
+            self.assertEqual({r[0]: r for r in schedules.status(cfg, later)}["chat_copy"][1], "LATE")
+            self.assertEqual(schedules.main(["--config", p, "status"]), 0)
+            for n in schedules.SCHEDULES:
+                self.assertIn("launchctl", schedules.hint(cfg, n))
+                self.assertIn("schtasks", schedules.hint(cfg, n))
+            doc = (ROOT / "docs" / "TUTORIAL.md").read_text()
+            self.assertIn("## 3c. Turn the schedules on", doc)
+            for n in schedules.SCHEDULES:
+                self.assertIn("### Step", doc)
+                self.assertIn("schedules.py hint %s`" % n, doc)
+
+    def test_every_script_run_leaves_a_stamp(self):
+        from kitlib import stamps
+        with tempfile.TemporaryDirectory() as t:
+            cfg, _, p = make_cfg(t)
+            storage = __import__("storage_check")
+            storage.main(["--config", p])
+            self.assertIsNotNone(stamps.read(cfg, "storage_check"))
 
 
 def _cfgpath(t):
