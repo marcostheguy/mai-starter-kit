@@ -4,7 +4,7 @@
 
 Follow this in order, with the kit installed (`INSTALL.md`) and the vault open in Obsidian and in the Claude desktop app (Code tab). Each step says what you do, what you should see, and what to tell the maintainer if you do not. About 45 minutes. **Narrate out loud as you go** (or write down) every point where you hesitate: that is the data this walk is for.
 
-Before you start, write down the time and your computer (Mac or PC). Every "Expect" below is what should happen; if it does not, stop and note the exact words on the screen.
+Before you start, write down the time and your computer (Mac or PC), and **one line: what do you think this kit does?** You will answer it again at the end. Every "Expect" below is what should happen; if it does not, stop and note the exact words on the screen.
 
 ## Step 1: setup (5 min)
 Do: in a terminal, in the kit folder, `python3 setup.py` (Windows: `py -3 setup.py`). Answer the questions, or press Enter for the defaults.
@@ -57,5 +57,10 @@ Expect: markdown copies of your chats, on your own computer only.
 Do: run `python3 scripts/contribute.py` by hand (nothing runs it for you) and answer the three questions with what you wrote down while narrating. Read the report it prints. Then either send the file it names, or (if you use GitHub) re-run with `--pr`.
 Expect: nothing leaves your computer until you do that last step.
 
+## Step 12: the payoff, tomorrow morning (5 min)
+Do: tomorrow, open a new chat in the vault and type `start`.
+Expect: a short plan for the day that already knows your captures, your open ledger rows and who is due a call. Nothing to set up first.
+Look at: did it tell you something useful you would not have planned on your own? That is the point of the whole kit.
+
 ## Done
-Total time, and the three moments you were most confused: that is the report. Thank you.
+Answer the line from the start again: what does this kit do? Then total time, and the three moments you were most confused: that is the report (step 11 sends it). Thank you.

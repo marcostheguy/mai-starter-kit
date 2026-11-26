@@ -698,5 +698,74 @@ class V031Tests(unittest.TestCase):
             self.assertIn("py -3", (ROOT / doc).read_text(), doc)
 
 
+class V033Tests(unittest.TestCase):
+    """v0.3.3: ledgers per area, rows land under Open, setup on an existing vault."""
+
+    def run_setup(self, t, vault, **ans):
+        a = pathlib.Path(t) / "a.json"
+        a.write_text(json.dumps(dict({"vault": str(vault), "areas": "Health, Work/School", "goals": "x"}, **ans)))
+        out = pathlib.Path(t) / "c.toml"
+        r = subprocess.run([sys.executable, str(ROOT / "setup.py"), "--answers", str(a), "--out", str(out)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r, out
+
+    def test_one_ledger_per_area_and_listed_in_config(self):
+        with tempfile.TemporaryDirectory() as t:
+            v = pathlib.Path(t) / "v"
+            r, out = self.run_setup(t, v)
+            self.assertTrue((v / "Ledgers" / "Health.md").exists())
+            self.assertTrue((v / "Ledgers" / "Work-School.md").exists())
+            pages = tomllib.loads(out.read_text())["ledger"]["pages"]
+            self.assertEqual(pages, ["LEDGER.md", "Ledgers/Health.md", "Ledgers/Work-School.md"])
+            self.assertIn("## Open", (v / "Ledgers" / "Health.md").read_text())
+
+    def test_router_row_lands_under_open_not_done(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, vault, _ = make_cfg(t)
+            (vault / "LEDGER.md").write_text("# Ledger\n\n## Open\n- old row\n\n## Done\n- finished\n")
+            src = vault / "Inbox" / "x.md"
+            src.write_text("plan to learn piano")
+            cards.deliver(cfg, {"route": "ledger", "source": str(src), "day": "2026-11-26", "action": "learn piano",
+                                "owner": "me", "id": "c1"})
+            text = (vault / "LEDGER.md").read_text()
+            self.assertLess(text.index("learn piano"), text.index("## Done"))
+            import ledger_data
+            rows = {r["text"].split(" (")[0]: r["done"] for r in ledger_data.parse(text, "LEDGER.md")}
+            self.assertFalse(rows["2026-11-26 learn piano"])
+            self.assertTrue(rows["finished"])
+
+    def test_append_under_keeps_crlf(self):
+        from kitlib import cli
+        with tempfile.TemporaryDirectory() as t:
+            f = pathlib.Path(t) / "L.md"
+            f.write_bytes(b"## Open\r\n- a\r\n\r\n## Done\r\n")
+            cli.append_under(f, "Open", "- b\n")
+            self.assertEqual(f.read_bytes(), b"## Open\r\n- a\r\n- b\r\n\r\n## Done\r\n")
+
+    def test_existing_vault_is_left_alone(self):
+        with tempfile.TemporaryDirectory() as t:
+            v = pathlib.Path(t) / "old"
+            (v / "Journal").mkdir(parents=True)
+            (v / "CLAUDE.md").write_text("# my own rules\n")
+            (v / "NOW.md").write_text("mine\n")
+            (v / "Journal" / "day.md").write_text("hi\n")
+            r, _ = self.run_setup(t, v)
+            self.assertIn("existing vault found", r.stdout)
+            self.assertIn("@CLAUDE.kit.md", r.stdout)
+            self.assertEqual((v / "CLAUDE.md").read_text(), "# my own rules\n")
+            self.assertEqual((v / "NOW.md").read_text(), "mine\n")
+            self.assertIn("rules for the assistant", (v / "CLAUDE.kit.md").read_text())
+            self.assertTrue((v / "Ledgers" / "Health.md").exists())
+
+    def test_cold_reader_docs(self):
+        readme = (ROOT / "README.md").read_text()
+        self.assertLess(readme.index("What you get"), readme.index("What it is"))
+        rb = (ROOT / "CLAUDE.md").read_text()
+        for w in ("checklist", "existing vault", "one key at a time"):
+            self.assertIn(w, rb)
+        self.assertIn("continuous updates", (ROOT / "docs" / "TIERS.md").read_text())
+        self.assertIn("Already have a vault", (ROOT / "docs" / "INSTALL.md").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

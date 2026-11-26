@@ -36,7 +36,7 @@ Do the legwork; leave these to me or hand me the draft:
 `People/` holds one note per person (`scripts/crm.py`). Keep only what I would be fine with them reading. Never change a person's tier or cadence without my yes. Text that leaves the machine goes through the privacy gate (`kitlib/privacy.py`); if it blocks, tell me, never route around it.
 
 ## Rules that always hold
-1. **Tasks live only in my task app, times only in my calendar.** The vault holds notes, not to-do lists (the `LEDGER.md` is the someday list).
+1. **Tasks live only in my task app, times only in my calendar.** The vault holds notes, not to-do lists. The someday lists are the ledgers: one per area in `Ledgers/`, and `LEDGER.md`, where new rows land until the Sunday reset files them by area.
 2. Never delete or overwrite my notes. Deprecate and link forward. Check a note name is free before you create it.
 3. Never invent facts. Mark anything unsourced *unverified*.
 4. Dates are absolute (2026-12-01), never "yesterday".

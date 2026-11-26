@@ -29,7 +29,8 @@ Every change that comes back goes through the same steps, and the maintainer pic
 2. **Two reviews:** Codex and DeepSeek each read the change. Anything marked must-fix is fixed first; the rest is listed.
 3. **A sandbox try:** the change runs on a copy of the kit, not on anyone's real vault.
 4. **A rating on the kit maintainer's scale, "5 + z"**, against the kit's features so far (one point per standard deviation: 5 is an average feature, 6 is top 16%, 7 is top 2%). It is written like `6.0 (+1σ)`, with the group named ("features of this kit").
-5. **The maintainer picks.** A good rating is not a promise to merge; a low one comes with the reason.
+5. **The cold-reader test:** what does someone going in cold get from this change? If it isn't clear in one line, the change isn't done yet.
+6. **The maintainer picks.** A good rating is not a promise to merge; a low one comes with the reason.
 Config files with keys or personal settings never come back.
 
 ## For the maintainer

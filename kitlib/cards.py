@@ -85,7 +85,7 @@ def deliver(cfg, card, dry=False):
     src = pathlib.Path(card["source"])
     line = "- %s %s (%s, card %s)\n" % (card["day"], card["action"], card["owner"], card["id"])
     if route == "ledger":
-        cli.append(v / "LEDGER.md", line, dry)
+        cli.append_under(v / "LEDGER.md", "Open", line, dry)   # under Open: a row under Done reads as finished
     elif route in QUEUE_FILE:
         cli.append(v / QUEUE_FILE[route], line, dry)
     # the capture itself moves aside (never deleted)

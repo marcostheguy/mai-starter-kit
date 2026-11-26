@@ -64,6 +64,14 @@ Nothing else. The kit itself has no dependencies: if you can run `python3 --vers
 4. Try the capture spine: `python3 scripts/inbox_router.py --dry-run`, then without `--dry-run`, then `python3 scripts/review.py page`.
 5. The guided first day is `docs/PLAY-THROUGH.md`. Do that next.
 
+## Already have a vault?
+You can install the kit into the vault you already use. Setup adds only what is missing; it never changes, moves or overwrites a file of yours.
+1. **Back up first:** copy your vault folder somewhere safe (or check that Obsidian Sync's version history is on).
+2. **See the list before anything is written:** `python3 setup.py --dry-run` (Windows: `py -3 setup.py --dry-run`), and give your vault's folder when it asks. It lists every file it would add.
+3. Run it for real: `python3 setup.py`. It says "existing vault found" and names the files it left alone.
+4. **Your own `CLAUDE.md` stays yours.** If you had one, the kit's rules are in `CLAUDE.kit.md`. To turn them on, add the line `@CLAUDE.kit.md` at the top of your `CLAUDE.md` (or type `start kit` and Claude offers to add it, with your yes).
+5. The kit's folders (`Inbox/`, `Wiki/`, `People/`, `Ledgers/` and the rest) sit next to yours. If you already keep people notes in another folder, set `[crm] dir` in `config.toml` to it.
+
 ## 3. Sync: Obsidian Sync
 Buy Obsidian Sync (obsidian.md/sync). On the computer: Settings, Sync, log in, create a remote vault, connect. On every other device, install Obsidian, log in, connect to that remote vault. It works for every mix of Mac, Windows, iPhone and Android. Sync only moves notes: the scripts and routines keep running on the computer.
 Keep the private folder (`<vault>-private`, set in `config.toml`) **outside** the vault so cards, chat copies and logs are never synced.

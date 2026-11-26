@@ -11,7 +11,7 @@ A server that installs the maintainer's whole system on your computer, so you en
 
 ## 30%: the basic processing layer (free)
 This is the starter kit: everything in this repository. It processes what you give it and keeps your vault tidy. Python standard library only, so it runs the same on Mac and Windows.
-- The vault template, a short rulebook, and the morning, night and Sunday routines (with the no-model day packet).
+- The vault template, a short rulebook, a ledger per life area, and the morning, night and Sunday routines (with the no-model day packet).
 - The inbox router and the one review gate.
 - A CRM: one page per person in `People/` (`scripts/crm.py`: add, touch, due, list).
 - The privacy gate, the chat copier, backups, folder snapshots.
@@ -27,7 +27,10 @@ The kit does not ship a voice program. It points you to one you build in about a
 Caveats: this works best on a **Mac Mini** (or another computer that stays on and has memory to spare). A voice that listens all day and can act is a security risk: keep it out of your private folders. If you do not care about that, you can use the Hermes agent voice or a "Jarvis"-style voice project instead and plug that in. Run text through the privacy gate before it leaves your machine (`privacy.gate`).
 
 ## 60%: the input layer and the output layer (paid, "advanced")
-**$250 total, or 2 × $125.** It includes **3 months of updates** and **an onboarding session**.
+**$250 total, or 2 × $125.** What it fundamentally buys you: **continuous updates from the whole network** of people using this system. Every friend's fixes and improvements (sent back with `contribute.py`) are merged, tested and shipped to everyone as new builds. It also includes **an onboarding session**.
+- **Where the merging happens:** the maintainer merges and runs every build on his own Mac Mini, which this tier helps buy, so each build has run on one machine before it reaches yours.
+- **Or run it yourself:** get a server (or any computer that stays on) and merge and run the network's builds there as a personal skill. That helps everyone: one more machine that tries each build.
+- **Contribute earnestly and you don't pay for the hardware.** Real reports and fixes through `contribute.py` count.
 
 **The input layer** captures everything and processes your history, then connects it:
 - Your old documents and journals, brought in and processed.
@@ -40,7 +43,7 @@ Caveats: this works best on a **Mac Mini** (or another computer that stays on an
 - **Outputs:** turn your notes into video (HTML to video), voiceover and graphics.
 - **The canvas:** one unlimited canvas over your notes, plans and projects, once it is polished.
 - **Your agents and APIs sheet:** one page listing every model, API, subscription and connector you use, with what each costs and what data it may see. Your assistant reads it to pick the cheapest tool that is allowed for each job. We build yours together in the onboarding session.
-- Core upgrades for 3 months, curated contributions from the group, and the onboarding session for everything else.
+- Continuous updates, curated contributions from the group, and the onboarding session for everything else.
 
 ## 100%: polished, at full bandwidth
 Every tool available, running at the maximum possible bandwidth, behind a polished interface that works seamlessly across your devices. This is the goal, and it is not built yet. Beyond that there is no end point: a world you can walk through instead of a list of files, assistants that answer live, and whatever the group builds next.

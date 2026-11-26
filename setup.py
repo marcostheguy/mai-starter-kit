@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Setup walk-through: asks a few questions, writes config.toml, builds your vault from vault-template/
-and fills the blanks in your rulebook (CLAUDE.md), AREAS.md and NOW.md. Never overwrites a file that exists.
+and fills the blanks in your rulebook (CLAUDE.md), AREAS.md and NOW.md, plus one ledger per life area (Ledgers/).
+Works on a new folder or on a vault you already have: it only adds what is missing and never changes, moves
+or overwrites a file that exists. If your vault already has a CLAUDE.md, the kit's rules go in CLAUDE.kit.md.
 
   python3 setup.py                        ask in the terminal
   python3 setup.py --answers file.json    no questions (for tests or a second machine)
@@ -10,6 +12,7 @@ import argparse
 import json
 import os
 import pathlib
+import re
 import shutil
 import sys
 
@@ -23,7 +26,7 @@ from kitlib import config as C  # noqa: E402
 QUESTIONS = [
     ("name", "What should your assistant call you?", "Friend"),
     ("timezone", "Your timezone (e.g. America/Toronto, Europe/London, UTC)", "UTC"),
-    ("vault", "Where should your vault live? (a folder; it will be created)", "~/MyVault"),
+    ("vault", "Your vault folder: a new folder is created, or give the vault you already have (nothing in it is changed)", "~/MyVault"),
     ("areas", "Your life areas, comma separated (3 to 8, e.g. Health, Work, Family, Money, Learning)", "Health, Work, Relationships, Money, Learning"),
     ("goals", "Your top three goals for the next 90 days, separated by ';'", "Sleep well; Ship one project; Call family weekly"),
     ("optional", "Optional modules to switch on, from: messages, photos, voice, people (comma separated, or none). They are off unless you say so", "none"),
@@ -63,6 +66,35 @@ def toml_str(s):
     return '"%s"' % str(s).replace("\\", "\\\\").replace('"', '\\"')
 
 
+def area_names(a):
+    """The areas from the answers, cleaned for file names, no repeats."""
+    out, seen = [], set()
+    for x in str(a.get("areas", "")).split(","):
+        name = re.sub(r"\s*-\s*", "-", re.sub(r'[\\/:*?"<>|#\[\]^]', "-", x)).strip(" -")
+        if name and name.lower() not in seen:
+            seen.add(name.lower())
+            out.append(name)
+    return out
+
+
+def ledger_pages(a):
+    return ["LEDGER.md"] + ["Ledgers/%s.md" % n for n in area_names(a)]
+
+
+AREA_LEDGER = """---
+origin: self
+area: {area}
+---
+# {area} ledger
+
+Everything in {area} you might do someday, one line each. Add `due:YYYY-MM-DD` (a real deadline) and `p1` to `p4` when you know them. New captures land in `LEDGER.md` first; the Sunday reset moves each one to its area. Finished rows go under Done, never deleted.
+
+## Open
+
+## Done
+"""
+
+
 def render_config(a):
     base = (ROOT / "config.example.toml").read_text(encoding="utf-8")
     vault = a["vault"].rstrip("/\\")
@@ -77,6 +109,7 @@ def render_config(a):
         '"~/MyVault-private/delta"': toml_str(private + "/delta"),
         '"~/MyVault-private/ledger/data.json"': toml_str(private + "/ledger/data.json"),
         '"~/MyVault-backups"': toml_str(vault + "-backups"),
+        'pages = ["LEDGER.md"]': "pages = [%s]" % ", ".join(toml_str(x) for x in ledger_pages(a)),
     }
     if a.get("provider") == "anthropic":      # the key lives under the provider's own name
         subs['key_name = "openrouter"'] = 'key_name = "anthropic"'
@@ -105,8 +138,12 @@ def fill(text, a):
 
 
 def build_vault(a, dry):
+    """Returns True when the kit's rules went to CLAUDE.kit.md because the vault already had its own CLAUDE.md."""
     vault = pathlib.Path(C.expand(a["vault"]))
-    made = skipped = 0
+    existing = vault.is_dir() and next(vault.rglob("*.md"), None) is not None
+    if existing:
+        print("existing vault found at %s: the kit adds only what is missing. Nothing of yours is changed, moved or overwritten." % vault)
+    made, kept, kit_rules = 0, [], False
     for src in sorted((ROOT / "vault-template").rglob("*")):
         rel = src.relative_to(ROOT / "vault-template")
         dst = vault / rel
@@ -114,8 +151,11 @@ def build_vault(a, dry):
             if not dry:
                 dst.mkdir(parents=True, exist_ok=True)
             continue
+        if rel == pathlib.Path("CLAUDE.md") and dst.exists():
+            dst = vault / "CLAUDE.kit.md"     # their own rulebook stays theirs; the kit's sits beside it
+            kit_rules = not dst.exists()
         if dst.exists():
-            skipped += 1
+            kept.append(str(rel))
             continue
         made += 1
         if dry:
@@ -126,10 +166,24 @@ def build_vault(a, dry):
             dst.write_text(fill(src.read_text(encoding="utf-8"), a), encoding="utf-8")
         else:
             shutil.copy2(src, dst)
+    for name in area_names(a):                # one ledger per life area
+        dst = vault / "Ledgers" / ("%s.md" % name)
+        if dst.exists():
+            kept.append("Ledgers/%s.md" % name)
+            continue
+        made += 1
+        if dry:
+            print("[dry-run] would create", dst)
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(AREA_LEDGER.format(area=name), encoding="utf-8")
     for d in ("Inbox/_processed", "Inbox/_dropped", "Review", "Routed"):
         if not dry:
             (vault / d).mkdir(parents=True, exist_ok=True)
-    print("vault %s: %d files created, %d already there (left alone)" % (vault, made, skipped))
+    print("vault %s: %d files created, %d already there (left alone)" % (vault, made, len(kept)))
+    if existing and kept:
+        print("  left alone: %s%s" % (", ".join(kept[:12]), " and %d more" % (len(kept) - 12) if len(kept) > 12 else ""))
+    return kit_rules
 
 
 def main(argv=None):
@@ -174,7 +228,11 @@ def main(argv=None):
             shutil.copy2(cfg_path, str(cfg_path) + ".bak")
         cfg_path.write_text(text, encoding="utf-8")
         print("wrote", cfg_path)
-    build_vault(a, args.dry_run)
+    kit_rules = build_vault(a, args.dry_run)
+    if kit_rules:
+        print("\nYour vault already has its own CLAUDE.md, so the kit's rules are in CLAUDE.kit.md (yours is untouched).\n"
+              "To turn them on, add this line at the top of your CLAUDE.md:  @CLAUDE.kit.md\n"
+              "(Or type `start kit` in the kit folder and Claude offers to add it, with your yes.)")
     if a["provider"] != "offline":
         print("\nNext: save your %s key, never in a file. See docs/INSTALL.md, section 5 (Keys)." % a["provider"])
     print("\nNext: open the vault folder in Obsidian, then open the same folder in the Claude desktop app (Code tab) and type: start")

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3.3 (2026-11-26)
+From the first two friends' first looks at the kit.
+1. **Written for a cold reader.** README opens with "What you get" (four lines) and real sample output before the parts list. Design rule in the kit's `CLAUDE.md` and a cold-reader step in CONTRIBUTE: say what a thing does for someone first, then how.
+2. **`start kit` is a picker.** It asks what you think the kit does, shows a checklist of pieces, installs only the ones you pick, and walks the keys one at a time. It also answers "what would my usage log and build log look like?".
+3. **A ledger per life area.** `setup.py` makes `Ledgers/<Area>.md` for each area you name and lists them in `[ledger] pages`. `LEDGER.md` is where new rows land; the Sunday reset files them by area.
+4. **Bug fix: new ledger rows landed under "Done".** The router appended to the end of `LEDGER.md`, after the Done heading, so `ledger_data.py` and the day packet counted fresh captures as finished. Rows now go under Open (line endings kept).
+5. **Existing vaults.** `setup.py` says "existing vault found", adds only missing files, names what it left alone, and puts the kit's rules in `CLAUDE.kit.md` when you already have a `CLAUDE.md`. INSTALL has an "Already have a vault?" section.
+6. **The 60% tier buys continuous updates** from the whole network: merged and run on the maintainer's Mac Mini (which the tier helps buy), or on your own server as a personal skill. Earnest contributors don't pay for the hardware.
+7. PLAY-THROUGH: the cold-reader question at the start and the end, and a last step for the payoff (tomorrow's `start`).
+
 ## v0.3.2 (2026-11-24)
 From the maintainer's review of the tutorial, play-through, install and tiers.
 1. Health content: a note in README and TUTORIAL that those parts are written for health-care professionals.

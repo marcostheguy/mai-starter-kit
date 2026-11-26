@@ -1,6 +1,28 @@
-# MAI starter kit, v0.3.2
+# MAI starter kit, v0.3.3
 
-**Just cloned this? Open the folder in the Claude desktop app (Code tab) and type `start kit`.** Claude reads the docs in order (why, tutorial, install, play-through) and walks you through them. Nothing else is needed to begin; the rest of this page is the map.
+**Just cloned this? Open the folder in the Claude desktop app (Code tab) and type `start kit`.** Claude asks what you want, sets up only those pieces, and walks you through the keys one at a time. Nothing else is needed to begin; the rest of this page is the map.
+
+## What you get
+After your first day (about two hours, most of it installing):
+- **One place to drop anything.** A thought, a task, a link: put it in `Inbox/`. The kit sorts it (a dated task, an event, a someday item, something to learn, or noise) and asks you only about the ones it is unsure of.
+- **A morning plan and a night wrap-up** from your own notes and lists, when you type `start` or `night`. Every chat picks up where the last one stopped, because the memory lives in your files, not in the chat.
+- **A ledger for every area of your life** (health, work, money: whatever areas you name), so the someday things stop living in your head.
+- **Your data stays on your computer.** Anything the kit's scripts send to a model passes a privacy check first, and nothing goes to anyone without your typed yes.
+
+What it looks like: three captures in, one review page out. This is real output from the kit (card ids left out):
+
+```text
+# Review 2026-11-26
+3 waiting · 0 routed automatically today · answer in your Claude chat, e.g. `ok 1 3; to 2 wiki; drop 4; ok rest`
+
+1. calendar (event, conf 0.55): dentist appointment on friday at 3pm
+2. todoist (task, conf 0.55): call the bank tomorrow about the card
+3. wiki (note, conf 0.30): a podcast about local history
+```
+
+You answer in one line (`ok 1 2; to 3 ledger`) and each item goes where it belongs. "conf" is how sure the sorter is: below 0.70 it waits for you. This run used the free offline sorter, which is unsure on purpose; a cloud model is surer and asks less.
+
+**Already have a vault?** That works too. Setup adds only what is missing and never changes, moves or overwrites your notes: see "Already have a vault?" in `docs/INSTALL.md`.
 
 Note: some parts of the kit (the privacy gate's word lists, the examples) were written by a health-care professional, for health-care professionals. If that is not you, skip those parts; nothing else depends on them.
 
@@ -22,7 +44,7 @@ Friends install one pair at a time. Two people, one computer: one drives and typ
 
 ## Your first hour
 1. Install the basics (`docs/INSTALL.md`: Mac or Windows; phones are a section there, not an install). About an hour the first time.
-2. `python3 setup.py` (Windows: `py -3 setup.py`): a few questions (5 minutes), then your config and vault exist.
+2. `python3 setup.py` (Windows: `py -3 setup.py`): a few questions (5 minutes), then your config and vault exist (a new folder, or your existing vault with only the missing pieces added).
 3. Open the vault in Obsidian and in the Claude desktop app (Code tab). Type `start`.
 4. Capture into `Inbox/`. Run `python3 scripts/inbox_router.py`, then `python3 scripts/review.py page` (Windows: `py -3 scripts\inbox_router.py`, `py -3 scripts\review.py page`), and answer in chat: `ok 1 3; drop 2; ok rest`.
 

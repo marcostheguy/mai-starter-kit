@@ -1,6 +1,7 @@
 """Common command line and safe-write helpers: every script has --help, --dry-run, --config."""
 import argparse
 import pathlib
+import re
 import sys
 
 from . import config as C
@@ -48,6 +49,27 @@ def write_new(path, text, dry=False):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
+
+
+def append_under(path, heading, text, dry=False):
+    """Add text at the end of the '## <heading>' section (e.g. Open), so it never lands under a later 'Done'.
+    No such heading: append at the end. Keeps the file's own line endings (CRLF stays CRLF)."""
+    path = pathlib.Path(path)
+    if dry or not path.exists():
+        return append(path, text, dry)
+    with open(path, encoding="utf-8", newline="") as f:
+        raw = f.read()
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    lines = raw.split(nl)
+    start = next((i for i, ln in enumerate(lines) if re.match(r"#{1,6}\s*%s\s*$" % re.escape(heading), ln.strip(), re.I)), None)
+    if start is None:
+        return append(path, text, dry)
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"#{1,6}\s", lines[i])), len(lines))
+    while end > start + 1 and not lines[end - 1].strip():   # after the section's last row, before its blank lines
+        end -= 1
+    lines[end:end] = [x for x in text.replace("\r\n", "\n").split("\n") if x != ""]
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(nl.join(lines))
 
 
 def append(path, text, dry=False):

@@ -1,4 +1,4 @@
-# The front door (v0.3.2)
+# The front door (v0.3.3)
 
 **One door: the Claude desktop app, Code tab, opened on your vault folder, and one word: `start`.**
 

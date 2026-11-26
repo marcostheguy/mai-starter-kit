@@ -14,7 +14,7 @@ Words you will meet:
 - **Inbox**: where you drop any capture (a thought, a task, a link). You never sort by hand.
 - **Card**: one small record per capture: what it is, where it should go, the next action, and a confidence score.
 - **Route**: where a card goes: `ledger` (someday), `todoist` (a task with a date), `calendar` (a time-bound event), `wiki` (something to learn), `drop` (noise).
-- **Ledger** (`LEDGER.md`): the one list of everything you might do someday.
+- **Ledgers**: the someday lists. One per life area in `Ledgers/`, plus `LEDGER.md`, where new rows land until the Sunday reset files them by area.
 - **Review page**: the one place the kit asks you anything: low-confidence cards wait there for your yes.
 - **Wiki**: notes the assistant writes and keeps (summaries, concepts, people and things), with an Index and a Log.
 - **Private folder** (`<vault>-private`): next to the vault, not in it: cards, chat copies, logs. Never synced.
