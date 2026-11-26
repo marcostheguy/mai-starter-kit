@@ -765,6 +765,10 @@ class V033Tests(unittest.TestCase):
             self.assertIn(w, rb)
         self.assertIn("continuous updates", (ROOT / "docs" / "TIERS.md").read_text())
         self.assertIn("Already have a vault", (ROOT / "docs" / "INSTALL.md").read_text())
+        self.assertIn("adapter step", rb)
+        tut = (ROOT / "docs" / "TUTORIAL.md").read_text()
+        self.assertIn("## 9b. Max out your bandwidth", tut)
+        self.assertIn("None of this is investment advice", tut)
 
 
 if __name__ == "__main__":

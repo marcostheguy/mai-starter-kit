@@ -27,7 +27,7 @@ QUESTIONS = [
     ("name", "What should your assistant call you?", "Friend"),
     ("timezone", "Your timezone (e.g. America/Toronto, Europe/London, UTC)", "UTC"),
     ("vault", "Your vault folder: a new folder is created, or give the vault you already have (nothing in it is changed)", "~/MyVault"),
-    ("areas", "Your life areas, comma separated (3 to 8, e.g. Health, Work, Family, Money, Learning)", "Health, Work, Relationships, Money, Learning"),
+    ("areas", "Your life areas, comma separated. Each gets its own ledger, so list every area that matters to you, as many as you like (e.g. Health, Work, Family, Money, Learning)", "Health, Work, Relationships, Money, Learning"),
     ("goals", "Your top three goals for the next 90 days, separated by ';'", "Sleep well; Ship one project; Call family weekly"),
     ("optional", "Optional modules to switch on, from: messages, photos, voice, people (comma separated, or none). They are off unless you say so", "none"),
     ("provider", "Classifier for your inbox: offline (free, rules) | openrouter | anthropic", "offline"),

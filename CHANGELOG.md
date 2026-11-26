@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.4 (2026-11-26)
+1. TUTORIAL section 9b: seven examples of maxing out your bandwidth in finance and business (your strategy as a routine, a market brief, a lead engine, a ledger per deal, read everything once, a decision log, run five and keep one), and what always stays yours.
+2. The adapter step for an existing vault: `start kit` first maps the vault (folder names and counts, not the notes), shows which folder plays which kit role, and points the config at the friend's own folders.
+3. Areas: list every area that matters, as many as you like; each gets its own ledger.
+
 ## v0.3.3 (2026-11-26)
 From the first two friends' first looks at the kit.
 1. **Written for a cold reader.** README opens with "What you get" (four lines) and real sample output before the parts list. Design rule in the kit's `CLAUDE.md` and a cold-reader step in CONTRIBUTE: say what a thing does for someone first, then how.

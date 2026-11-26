@@ -9,7 +9,7 @@ Before you start, write down the time and your computer (Mac or PC), and **one l
 ## Step 1: setup (5 min)
 Do: in a terminal, in the kit folder, `python3 setup.py` (Windows: `py -3 setup.py`). Answer the questions, or press Enter for the defaults.
 Expect: a line "wrote config.toml", a line "vault ...: N files created", and a "Next:" line.
-Look at: did every question make sense? Did you know what to put for "areas" and "goals"?
+Look at: did every question make sense? Did you know what to put for "areas" (every area that matters to you; each gets its own ledger) and "goals"?
 
 ## Step 2: look around the vault (3 min)
 Do: in Obsidian choose **Open folder as vault** and pick the folder from step 1.
