@@ -6,6 +6,9 @@ Draft, 2026-11-24. These are maturity estimates, not measurements: there is no f
 - **60% = the input layer and the output layer.**
 - **100% = polished, running at full bandwidth with every tool, on a polished UI that works seamlessly across your devices.**
 
+## How you get there: 0 → 30 → 60% and up (planned, not built yet)
+A server that installs the maintainer's whole system on your computer, so you end up with exactly the same setup. It walks you through every install step the maintainer has done and checks in with you along the way. With your OK it takes over your screen (computer use) and does the steps itself. The final click, every sign-in and every password stay yours. Then it keeps going as a loop: the maintainer mixes and polishes the best of his products into a new build, it goes onto your machine, you run it and add a little, and what you improve passes back (`contribute.py`). Each round gets better for everyone.
+
 ## 30%: the basic processing layer (free)
 This is the starter kit: everything in this repository. It processes what you give it and keeps your vault tidy. Python standard library only, so it runs the same on Mac and Windows.
 - The vault template, a short rulebook, and the morning, night and Sunday routines (with the no-model day packet).
@@ -36,6 +39,7 @@ Caveats: this works best on a **Mac Mini** (or another computer that stays on an
 - **Voice chat, the optimized version (second stage):** the basic voice chat above, upgraded: all your skills wired in, so it can do whatever you ask at any time. The 30% tier only points you to how to get your own voice chat.
 - **Outputs:** turn your notes into video (HTML to video), voiceover and graphics.
 - **The canvas:** one unlimited canvas over your notes, plans and projects, once it is polished.
+- **Your agents and APIs sheet:** one page listing every model, API, subscription and connector you use, with what each costs and what data it may see. Your assistant reads it to pick the cheapest tool that is allowed for each job. We build yours together in the onboarding session.
 - Core upgrades for 3 months, curated contributions from the group, and the onboarding session for everything else.
 
 ## 100%: polished, at full bandwidth
