@@ -5,6 +5,7 @@ Mac, Windows and Claude-routine setup for one piece (TUTORIAL 3c walks through t
 Use: schedules.py status | schedules.py hint NAME | schedules.py list
 """
 import datetime
+from xml.sax.saxutils import escape as xml_escape
 import pathlib
 import sys
 
@@ -46,7 +47,6 @@ def last_run(cfg, name):
     s = SCHEDULES[name]
     if name in PACKET:
         found.append(_latest_file((priv / "packets").glob("* %s.md" % name) if (priv / "packets").is_dir() else []))
-        found.append(None)
     else:
         found.append(stamps.read(cfg, s[1][:-3]))
     if name == "chat_audit":
@@ -89,20 +89,20 @@ def hint(cfg, name):
     label = "com.mai-kit." + name
     day = "" if s[6] is None else "<key>Weekday</key><integer>%d</integer>" % ((s[6] + 1) % 7)   # launchd: 0 and 7 = Sunday, 1 = Monday
     plist = ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict>\n<key>Label</key><string>%s</string>\n<key>ProgramArguments</key><array>"
-             "<string>/usr/bin/python3</string>%s</array>\n<key>StartCalendarInterval</key><dict>%s<key>Hour</key><integer>%d</integer><key>Minute</key><integer>%d</integer></dict>\n"
+             "<string>%s</string>%s</array>\n<key>StartCalendarInterval</key><dict>%s<key>Hour</key><integer>%d</integer><key>Minute</key><integer>%d</integer></dict>\n"
              "<key>StandardOutPath</key><string>%s</string><key>StandardErrorPath</key><string>%s</string>\n</dict></plist>"
-             % (label, "".join("<string>%s</string>" % a for a in [str(ROOT / "scripts" / s[1])] + s[2].split()), day, s[4], s[5], log, log))
+             % (label, xml_escape(sys.executable or "/usr/bin/python3"), "".join("<string>%s</string>" % xml_escape(a) for a in [str(ROOT / "scripts" / s[1])] + s[2].split()), day, s[4], s[5], xml_escape(str(log)), xml_escape(str(log))))
     days = "DAILY" if s[6] is None else "WEEKLY /d " + ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"][s[6]]
     bs = lambda x: str(x).replace("/", "\\")
-    win = 'schtasks /Create /TN "mai-kit %s" /SC %s /ST %02d:%02d /TR "cmd /c py -3 \\"%s\\" %s >> \\"%s\\" 2>&1"' % (
+    win = 'schtasks /Create /TN "mai-kit %s" /F /SC %s /ST %02d:%02d /TR "cmd /c py -3 -X utf8 \\"%s\\" %s >> \\"%s\\" 2>&1"' % (
         name, days, s[4], s[5], bs(ROOT / "scripts" / s[1]), s[2], bs(log))
     if name in PACKET:
         routine = "In the Claude desktop app, Scheduled > New: %s. Prompt: \"Run Prompts/%s.md from my vault (run scripts/day_packet.py %s first).\"" % (s[3], name, name)
     else:
         routine = "In the Claude desktop app, Scheduled > New: %s. Prompt: \"Run `python3 scripts/%s` in %s and tell me its last lines.\"" % (s[3], cmd_args, ROOT)
     return ("%s: %s (%s)\n\nMac: save this as ~/Library/LaunchAgents/%s.plist, then run: launchctl load ~/Library/LaunchAgents/%s.plist\n%s\n\n"
-            "First (both): create the log folder: mkdir \"%s\"\n\nWindows (one line in Command Prompt): %s\n\nClaude routine: %s\n\nCheck: python3 scripts/schedules.py status   (log: %s)\n"
-            % (name, s[8], s[3], label, label, plist, log.parent, win, routine, log))
+            "First (both): create the log folder (Mac: mkdir -p \"%s\"; Windows: mkdir \"%s\")\n\nWindows (one line in Command Prompt): %s\n\nClaude routine: %s\n\nCheck: python3 scripts/schedules.py status   (log: %s)\n"
+            % (name, s[8], s[3], label, label, plist, log.parent, log.parent, win, routine, log))
 
 
 def main(argv=None):
