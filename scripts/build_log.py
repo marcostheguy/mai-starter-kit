@@ -28,9 +28,8 @@ def main(argv=None):
         print("added")
         return 0
     if args.action == "check":
-        new = buildlog.check(cfg)
-        print("%d new entries" % len(new))
-    print(buildlog.render(buildlog.read(cfg, args.days or 14)))
+        print("checked (the check also runs on every kit script)" if not args.dry_run else "[dry-run] no check, nothing written")
+    print(buildlog.render(buildlog.read(cfg, args.days or 14), share_all=True))
     print("\nlog: %s" % (buildlog.log_dir(cfg) / "build log.md"))
     return 0
 

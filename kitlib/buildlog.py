@@ -5,7 +5,6 @@ the folders you list in [build_log] repo_roots. cli.start() calls check() on eve
 you remembering it. Output: <private_dir>/build log/log.jsonl (one entry per change) and build log.md (readable).
 check() never raises and never stops a script."""
 import datetime
-import hashlib
 import json
 import os
 import pathlib
@@ -67,11 +66,12 @@ def skill_names(cfg):
 def repos(cfg, depth=3):
     """{folder name: short HEAD} for git repos under [build_log] repo_roots (depth-limited)."""
     out = {}
-    for root in cfg.get("build_log", {}).get("repo_roots", []):
+    roots = cfg.get("build_log", {}).get("repo_roots", [])
+    for root in roots if isinstance(roots, list) else []:
         root = pathlib.Path(C.expand(root))
         base = len(root.parts)
-        for dp, dn, _ in os.walk(root):
-            if ".git" in dn:
+        for dp, dn, fn in os.walk(root):
+            if ".git" in dn or ".git" in fn:
                 head = ""
                 try:
                     head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=dp, capture_output=True, text=True, timeout=5).stdout.strip()
@@ -174,7 +174,9 @@ def check(cfg, root=C.ROOT):
         d.mkdir(parents=True, exist_ok=True)
         if entries:
             _append(cfg, entries)
-        (d / "snapshot.json").write_text(json.dumps(new, indent=1, sort_keys=True), encoding="utf-8")
+        tmp = d / "snapshot.json.tmp"
+        tmp.write_text(json.dumps(new, indent=1, sort_keys=True), encoding="utf-8")
+        os.replace(tmp, d / "snapshot.json")
         return entries
     except Exception:                    # the log must never stop a script
         return []
@@ -204,17 +206,28 @@ def read(cfg, days=None):
     return rows
 
 
-def render(rows):
-    """Readable text for contribute: dates, kinds, names, and your why lines."""
+SHARE = ("kit_", "tool_", "baseline", "why")
+
+
+def render(rows, share_all=False):
+    """Text for contribute: dates, kit and tool changes, and your why lines. Names of your own repos, MCP servers, skills and vault
+    files stay on your machine: only their counts are shared (share_all=True is for reading your own log)."""
     if not rows:
         return "No build log entries yet."
-    out, day = [], None
+    out, day, other = [], None, {}
     for r in rows:
-        if r["time"][:10] != day:
-            day = r["time"][:10]
+        kind, t = str(r.get("kind", "")), str(r.get("time", ""))
+        if not share_all and not kind.startswith(SHARE):
+            other[kind] = other.get(kind, 0) + 1
+            continue
+        if t[:10] != day:
+            day = t[:10]
             out.append("### %s" % day)
-        if r["kind"] == "why":
-            out.append("- why: %s" % r["detail"])
+        if kind == "why":
+            out.append("- why: %s" % r.get("detail", ""))
         else:
-            out.append("- %s%s%s" % (r["kind"].replace("_", " "), (": " + r["name"]) if r["name"] else "", (" (%s)" % r["detail"]) if r["detail"] else ""))
-    return "\n".join(out)
+            out.append("- %s%s%s" % (kind.replace("_", " "), (": " + r["name"]) if r.get("name") else "", (" (%s)" % r["detail"]) if r.get("detail") else ""))
+    if other:
+        out.append("### Counts only (names stay on your machine)")
+        out += ["- %s: %d" % (k.replace("_", " "), n) for k, n in sorted(other.items())]
+    return "\n".join(out) or "No build log entries yet."

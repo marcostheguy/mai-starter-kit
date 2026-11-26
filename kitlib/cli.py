@@ -22,9 +22,10 @@ def start(p, module=None, argv=None):
     except C.ConfigError as e:
         print("config problem:", e, file=sys.stderr)
         sys.exit(2)
-    try:                                  # the build log runs on every kit script, whatever else happens
+    try:                                  # the build log runs on every kit script, whatever else happens (not on --dry-run: that writes nothing)
         from . import buildlog
-        buildlog.check(cfg)
+        if not args.dry_run:
+            buildlog.check(cfg)
     except Exception:
         pass
     if not args.dry_run:

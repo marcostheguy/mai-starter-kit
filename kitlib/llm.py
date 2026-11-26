@@ -94,12 +94,24 @@ def chat_local(cfg, system, user, purpose="chat_audit"):
     this computer, so nothing can leave. Logged like every call (counts only)."""
     import urllib.parse
     a = cfg["chat_audit"]
-    host = urllib.parse.urlparse(a["local_url"]).hostname
+    try:
+        host = urllib.parse.urlparse(a["local_url"]).hostname
+    except ValueError:
+        host = None
     if host not in ("localhost", "127.0.0.1", "::1"):
         raise LLMError("the local model address must be this computer (localhost), not %s" % host)
-    out = _post(a["local_url"], {}, {"model": a["local_model"], "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
+    body = {"model": a["local_model"], "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    req = urllib.request.Request(a["local_url"], data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))      # never through a proxy: the text stays on this computer
+    try:
+        with opener.open(req, timeout=600) as r:
+            out = json.load(r)
+    except Exception as e:
+        raise LLMError("local model call failed: %s" % e)
     try:
         text = out["choices"][0]["message"]["content"]
+        if not isinstance(text, str):
+            raise TypeError("no text")
     except (KeyError, IndexError, TypeError):
         log_usage(cfg, "local", a["local_model"], "local", purpose, ok=False)
         raise LLMError("unexpected reply from the local model")

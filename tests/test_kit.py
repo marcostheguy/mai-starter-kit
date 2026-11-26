@@ -840,6 +840,29 @@ class V035Tests(unittest.TestCase):
             self.assertEqual(chat_audit.summary_counts(per)["chats"], 2)
             self.assertEqual(chat_audit.main(["--config", _cfgpath(t)]), 0)
 
+    def test_build_log_dry_run_writes_nothing_and_report_hides_private_names(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, vault, p = make_cfg(t)
+            self.assertEqual(chat_audit.main(["--config", p, "--dry-run"]), 0)
+            self.assertFalse(buildlog.log_dir(cfg).exists())
+            rows = [{"time": "2026-11-26 10:00:00", "kind": "repo_added", "name": "secret-client-project", "detail": ""},
+                    {"time": "2026-11-26 10:00:00", "kind": "mcp_added", "name": "my-private-server", "detail": ""},
+                    {"time": "2026-11-26 10:00:00", "kind": "kit_changed", "name": "scripts/crm.py", "detail": ""},
+                    {"detail": "hand edited row"}]
+            shared = buildlog.render(rows)
+            self.assertIn("scripts/crm.py", shared)
+            self.assertNotIn("secret-client-project", shared)
+            self.assertNotIn("my-private-server", shared)
+            self.assertIn("repo added: 1", shared)
+            self.assertIn("secret-client-project", buildlog.render(rows, share_all=True))
+
+    def test_chat_audit_survives_odd_lines(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = pathlib.Path(t) / "x.jsonl"
+            f.write_text("[1]\n" + json.dumps({"type": "user", "message": "plain string"}) + "\n" + json.dumps({"type": "user", "message": {"content": "remind me to x"}}) + "\n")
+            days, routes = chat_audit.read_chat(f)
+            self.assertEqual(sum(d["asks"] for d in days.values()), 1)
+
     def test_local_tier_refuses_other_hosts(self):
         with tempfile.TemporaryDirectory() as t:
             cfg, _, _ = make_cfg(t)

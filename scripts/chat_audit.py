@@ -30,14 +30,17 @@ def _text(c):
 def read_chat(path):
     """Returns {day: {"turns": n, "asks": n, "ask_text": [...]}} plus routing events (count) for one transcript."""
     days = collections.defaultdict(lambda: {"turns": 0, "asks": 0, "ask_text": []})
-    routes, first_day = 0, None
+    routes = 0
     fallback = datetime.date.fromtimestamp(path.stat().st_mtime).isoformat()
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             o = json.loads(line)
         except ValueError:
             continue
-        role, msg = o.get("type"), o.get("message") or {}
+        if not isinstance(o, dict):
+            continue
+        role, msg = o.get("type"), o.get("message")
+        msg = msg if isinstance(msg, dict) else {}
         day = str(o.get("timestamp") or "")[:10] or fallback
         if role == "assistant" and isinstance(msg.get("content"), list):
             for b in msg["content"]:
@@ -52,7 +55,6 @@ def read_chat(path):
             continue
         d = days[day]
         d["turns"] += 1
-        first_day = first_day or day
         if role == "user" and not t.startswith("<") and ASK.search(t):
             d["asks"] += 1
             d["ask_text"].append(t[:300])
@@ -86,8 +88,9 @@ def sentiment_line(cfg, texts):
     if not safe:
         return ""
     try:
-        return llm.chat_local(cfg, "Reply with one short line: the overall mood of these messages (calm, rushed, frustrated, excited...) and why.",
-                              "\n".join("- " + t for t in safe)).strip().splitlines()[0][:200]
+        lines = (llm.chat_local(cfg, "Reply with one short line: the overall mood of these messages (calm, rushed, frustrated, excited...) and why.",
+                                "\n".join("- " + t for t in safe)) or "").strip().splitlines()
+        return lines[0][:200].replace("|", "/") if lines else ""
     except llm.LLMError as e:
         return "(local model unavailable: %s)" % str(e)[:80]
 

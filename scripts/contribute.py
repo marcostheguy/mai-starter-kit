@@ -132,11 +132,15 @@ def chat_audit_section(cfg):
     c = chat_audit.latest_counts(cfg)
     if not c:
         return "- not run (python3 scripts/chat_audit.py)"
-    return "\n".join("- %s: %d" % kv for kv in c.items())
+    keys = ("days with chats", "chats", "turns", "asks spotted", "asks that look routed")
+    if not isinstance(c, dict):
+        return "- not run (python3 scripts/chat_audit.py)"
+    return "\n".join("- %s: %d" % (k, c[k]) for k in keys if isinstance(c.get(k), int))
 
 
 def build_report(cfg, note):
-    buildlog.check(cfg)
+    if not cfg.get("_dry"):
+        buildlog.check(cfg)
     on = sorted(k for k, v in cfg["modules"].items() if v)
     off = sorted(k for k, v in cfg["modules"].items() if not v)
     body = ["# Kit report", "",

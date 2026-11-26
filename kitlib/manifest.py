@@ -5,7 +5,7 @@ import json
 import os
 import pathlib
 
-SKIP_DIRS = {".git", "__pycache__", "contributions", "private", ".pytest_cache"}
+SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__", "contributions", "private", ".pytest_cache"}
 SKIP_FILES = {".git", "config.toml", "answers.json", "kit-manifest.json", ".DS_Store"}
 MANIFEST = "kit-manifest.json"
 BLANKS = ("{{NAME}}", "{{TIMEZONE}}", "{{AREAS_LIST}}", "{{AREAS_TABLE}}", "{{GOALS_LIST}}")   # setup.py fills these, so those files cannot be compared
