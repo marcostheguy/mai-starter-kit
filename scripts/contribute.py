@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Send the maintainer a scrubbed report: what you changed, what confused you, what worked. No personal content.
-Builds a report from your own notes (you type them) plus counts only: kit version, which modules are on, how many
+Builds a report that is a distillation of your own logs (usage totals, build log entries, chat audit counts) plus your notes (you type them) and counts only: kit version, which modules are on, how many
 cards / people / privacy blocks (numbers, never text), your OS. Then scrubs it (your name, home folder, emails, phones,
 ID numbers, your never-send words, the names of people in your People/ folder) and REFUSES if any health-care record is left.
 You read the report before anything leaves the machine.
@@ -23,7 +23,8 @@ import sys
 import uuid
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from kitlib import cards, cli, config as C, manifest, privacy  # noqa: E402
+from kitlib import buildlog, cards, cli, config as C, manifest, privacy  # noqa: E402
+import chat_audit  # noqa: E402
 import usage_report  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -127,7 +128,15 @@ def changed_section(cfg, root=ROOT):
     return "\n".join(lines)
 
 
+def chat_audit_section(cfg):
+    c = chat_audit.latest_counts(cfg)
+    if not c:
+        return "- not run (python3 scripts/chat_audit.py)"
+    return "\n".join("- %s: %d" % kv for kv in c.items())
+
+
 def build_report(cfg, note):
+    buildlog.check(cfg)
     on = sorted(k for k, v in cfg["modules"].items() if v)
     off = sorted(k for k, v in cfg["modules"].items() if not v)
     body = ["# Kit report", "",
@@ -138,6 +147,8 @@ def build_report(cfg, note):
     body += ["- %s: %d" % kv for kv in counts(cfg).items()]
     body += ["", "## Model usage (counts and totals only)", "", usage_report.render(usage_report.read(cfg)), "",
              "## What I changed (file names only, never contents)", "", changed_section(cfg)]
+    body += ["", "## Build log (names, dates and your own why lines; never contents)", "", buildlog.render(buildlog.read(cfg, 60)),
+             "", "## Chat audit (counts only, never a chat line)", "", chat_audit_section(cfg)]
     body += ["", "## In my words", "", note.strip() or "(nothing written)", ""]
     return "\n".join(body)
 

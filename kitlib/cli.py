@@ -22,6 +22,11 @@ def start(p, module=None, argv=None):
     except C.ConfigError as e:
         print("config problem:", e, file=sys.stderr)
         sys.exit(2)
+    try:                                  # the build log runs on every kit script, whatever else happens
+        from . import buildlog
+        buildlog.check(cfg)
+    except Exception:
+        pass
     if module and not C.module_on(cfg, module) and not args.dry_run:
         print("module '%s' is off in %s. Turn it on there to run it." % (module, cfg["_path"]))
         sys.exit(0)

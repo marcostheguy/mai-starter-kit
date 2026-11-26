@@ -87,3 +87,22 @@ def extract_json(text):
     if not m:
         raise LLMError("no JSON in the reply")
     return json.loads(m.group(0))
+
+
+def chat_local(cfg, system, user, purpose="chat_audit"):
+    """The local tier: a model on YOUR computer (LM Studio, Ollama: an OpenAI-style server). Refuses any address that is not
+    this computer, so nothing can leave. Logged like every call (counts only)."""
+    import urllib.parse
+    a = cfg["chat_audit"]
+    host = urllib.parse.urlparse(a["local_url"]).hostname
+    if host not in ("localhost", "127.0.0.1", "::1"):
+        raise LLMError("the local model address must be this computer (localhost), not %s" % host)
+    out = _post(a["local_url"], {}, {"model": a["local_model"], "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
+    try:
+        text = out["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError):
+        log_usage(cfg, "local", a["local_model"], "local", purpose, ok=False)
+        raise LLMError("unexpected reply from the local model")
+    u = out.get("usage") or {}
+    log_usage(cfg, "local", a["local_model"], "local", purpose, True, _num(u.get("prompt_tokens")), _num(u.get("completion_tokens")), 0)
+    return text

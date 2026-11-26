@@ -46,12 +46,14 @@ DEFAULTS = {
     },
     "snapshot": {"sources": [], "repo": "~/MyVault-private/snapshots"},
     "chat_copy": {"claude_projects_dir": "~/.claude/projects"},
+    "chat_audit": {"local_url": "http://localhost:1234/v1/chat/completions", "local_model": ""},   # a model on your own computer (LM Studio, Ollama)
     "delta": {"topics": [], "out_dir": "~/MyVault-private/delta"},
     "ledger": {"pages": ["LEDGER.md"], "data_out": "~/MyVault-private/ledger/data.json"},
     "crm": {"dir": "People", "default_cadence_days": 60},
     "privacy": {"mode": "block", "log": True, "categories": ["never_send", "health", "id_number", "contact"],
                 "extra_terms": [], "health_terms": [], "allow_terms": []},
     "backup": {"dest": "~/MyVault-backups", "keep": 7},
+    "build_log": {"repo_roots": []},       # folders that hold your git repos (names and latest commit id only)
     "reel": {"groq_key_name": "groq", "frames": 6},
 }
 

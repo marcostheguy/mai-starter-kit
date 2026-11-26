@@ -11,8 +11,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from kitlib import cards, config as C, llm, privacy  # noqa: E402
-import inbox_router, review, crm, contribute, usage_report, day_packet  # noqa: E402
-from kitlib import manifest  # noqa: E402
+import inbox_router, review, crm, contribute, usage_report, day_packet, chat_audit  # noqa: E402
+from kitlib import manifest, buildlog  # noqa: E402
 
 
 def make_cfg(tmp, threshold=0.5):
@@ -773,3 +773,93 @@ class V033Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class V035Tests(unittest.TestCase):
+    def kit(self, t):
+        kit = pathlib.Path(t) / "kit"
+        (kit / "scripts").mkdir(parents=True)
+        (kit / "a.py").write_text("one")
+        manifest.write(kit)
+        return kit
+
+    def test_build_log_detects_changes_and_stores_no_contents(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, vault, _ = make_cfg(t)
+            kit = self.kit(t)
+            self.assertEqual([e["kind"] for e in buildlog.check(cfg, kit)], ["baseline"])
+            self.assertEqual(buildlog.check(cfg, kit), [])                 # nothing changed: nothing logged
+            (kit / "a.py").write_text("TOPSECRET edit")
+            (kit / "scripts" / "mine.py").write_text("TOPSECRET new")
+            (vault / "Prompts").mkdir()
+            (vault / "Prompts" / "mine.md").write_text("TOPSECRET prompt")
+            kinds = {(e["kind"], e["name"]) for e in buildlog.check(cfg, kit)}
+            self.assertIn(("kit_changed", "a.py"), kinds)
+            self.assertIn(("tool_added", "scripts/mine.py"), kinds)
+            self.assertIn(("vault_added", "Prompts/mine.md"), kinds)
+            buildlog.why(cfg, "wanted a sleep prompt")
+            d = buildlog.log_dir(cfg)
+            for f in d.iterdir():
+                self.assertNotIn("TOPSECRET", f.read_text())
+            self.assertIn("wanted a sleep prompt", (d / "build log.md").read_text())
+
+    def test_build_log_sees_skills_mcp_and_repos(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, vault, _ = make_cfg(t)
+            kit = self.kit(t)
+            root = pathlib.Path(t) / "code"
+            (root / "proj" / ".git").mkdir(parents=True)
+            cfg["build_log"]["repo_roots"] = [str(root)]
+            buildlog.check(cfg, kit)
+            (vault / ".claude" / "skills" / "myskill").mkdir(parents=True)
+            (root / "other" / ".git").mkdir(parents=True)
+            kinds = {(e["kind"], e["name"]) for e in buildlog.check(cfg, kit)}
+            self.assertIn(("skill_added", "myskill"), kinds)
+            self.assertIn(("repo_added", "other"), kinds)
+
+    def test_build_log_never_raises(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, _, _ = make_cfg(t)
+            cfg["paths"]["private_dir"] = "/proc/nope/x"
+            self.assertEqual(buildlog.check(cfg, pathlib.Path(t) / "missing"), [])
+
+    def test_chat_audit_counts_and_routing(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, _, _ = make_cfg(t)
+            raw = C.private_dir(cfg) / "chat_copy" / "raw" / "proj"
+            raw.mkdir(parents=True)
+            lines = [{"type": "user", "timestamp": "2026-11-20T10:00:00Z", "message": {"content": "Remind me to call the bank"}},
+                     {"type": "assistant", "timestamp": "2026-11-20T10:00:05Z", "message": {"content": [{"type": "text", "text": "ok"}, {"type": "tool_use", "name": "mcp__todoist__add-tasks", "input": {}}]}},
+                     {"type": "user", "timestamp": "2026-11-20T10:05:00Z", "message": {"content": "what time is it?"}},
+                     {"type": "user", "timestamp": "2026-11-21T10:05:00Z", "message": {"content": "thanks, nice"}}]
+            (raw / "a.jsonl").write_text("\n".join(json.dumps(x) for x in lines))
+            per = chat_audit.audit(C.private_dir(cfg) / "chat_copy" / "raw")
+            self.assertEqual(per["2026-11-20"]["asks"], 2)
+            self.assertEqual(per["2026-11-20"]["routed"], 1)
+            self.assertEqual(per["2026-11-21"]["asks"], 0)
+            self.assertEqual(chat_audit.summary_counts(per)["chats"], 2)
+            self.assertEqual(chat_audit.main(["--config", _cfgpath(t)]), 0)
+
+    def test_local_tier_refuses_other_hosts(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, _, _ = make_cfg(t)
+            cfg["chat_audit"]["local_url"] = "https://example.com/v1/chat/completions"
+            with self.assertRaises(llm.LLMError):
+                llm.chat_local(cfg, "s", "u")
+
+    def test_contribute_package_is_a_distillation_of_logs(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, vault, _ = make_cfg(t)
+            buildlog.why(cfg, "added a sleep prompt to Templates")
+            d = C.private_dir(cfg) / "chat_audit"
+            d.mkdir(parents=True)
+            (d / "counts.json").write_text(json.dumps({"chats": 3, "asks spotted": 7}))
+            text, _ = contribute.scrub(cfg, contribute.build_report(cfg, "n"))
+            self.assertIn("## Build log", text)
+            self.assertIn("added a sleep prompt", text)
+            self.assertIn("asks spotted: 7", text)
+            self.assertIn("## Model usage", text)
+
+
+def _cfgpath(t):
+    return str(pathlib.Path(t) / "config.toml")

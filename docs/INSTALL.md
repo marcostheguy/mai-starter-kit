@@ -118,3 +118,15 @@ Routines are prompts you run (morning, night, Sunday) or scripts you schedule. T
 - A script says a tool is missing (yt-dlp, ffmpeg): install it with your package manager (brew on Mac, winget on Windows) **check**.
 - `gh: command not found` right after installing: close and reopen the terminal.
 - `git clone` says repository not found: you are not signed in as the invited account, or not invited yet. Run `gh auth status`.
+
+
+## How often each piece runs
+Nothing is scheduled by default. The kit does not run in the background.
+
+| Piece | When it runs |
+|---|---|
+| Usage log | every time a kit script makes a model call (one line, no text) |
+| Build log (`build_log.py`, automatic) | every time you run any kit script, plus `contribute.py` (checks names and fingerprints only) |
+| Chat copy (`chat_copy.py`) | only when you run it, or when you set a timer (TUTORIAL 3b) |
+| Chat audit (`chat_audit.py`) | only when you run it, or on a timer |
+| Contribute (`contribute.py`) | only when you run it; nothing is sent without your typed yes |

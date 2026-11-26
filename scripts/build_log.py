@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Your running build log: what you changed in and around the kit, by name (never contents). It also runs by itself on every kit script run.
+Use: build_log.py            check now and print the latest entries
+     build_log.py why "..."  add a one-line reason for what you just changed
+     build_log.py show [--days N]
+"""
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from kitlib import buildlog, cli  # noqa: E402
+
+
+def main(argv=None):
+    p = cli.parser(__doc__.split("\n")[0])
+    p.add_argument("action", nargs="?", default="check", choices=["check", "why", "show"])
+    p.add_argument("text", nargs="*", help="the reason, for 'why'")
+    p.add_argument("--days", type=int)
+    args, cfg = cli.start(p, None, argv)
+    if args.action == "why":
+        if not args.text:
+            print("give one line: build_log.py why \"what and why\"")
+            return 2
+        if args.dry_run:
+            print("[dry-run] would add a why line")
+            return 0
+        buildlog.why(cfg, " ".join(args.text))
+        print("added")
+        return 0
+    if args.action == "check":
+        new = buildlog.check(cfg)
+        print("%d new entries" % len(new))
+    print(buildlog.render(buildlog.read(cfg, args.days or 14)))
+    print("\nlog: %s" % (buildlog.log_dir(cfg) / "build log.md"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

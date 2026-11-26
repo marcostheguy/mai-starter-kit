@@ -1,0 +1,220 @@
+"""The build log: a running record, on your machine, of what you change in and around the kit.
+It records NAMES and FINGERPRINTS only, never what is inside a file: kit files you changed, scripts or tools you added,
+edits to your vault's Prompts/ and Templates/, new Claude skills, the names of your MCP servers, and git repos under
+the folders you list in [build_log] repo_roots. cli.start() calls check() on every kit script run, so it runs without
+you remembering it. Output: <private_dir>/build log/log.jsonl (one entry per change) and build log.md (readable).
+check() never raises and never stops a script."""
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import subprocess
+
+from . import config as C, manifest
+
+SKIP = {"node_modules", ".venv", "venv", "__pycache__", "Library", ".Trash"}
+
+
+def log_dir(cfg):
+    return C.private_dir(cfg) / "build log"
+
+
+def _jload(p, default):
+    try:
+        return json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def _names(d):
+    try:
+        return sorted(p.name for p in pathlib.Path(d).iterdir() if not p.name.startswith("."))
+    except OSError:
+        return []
+
+
+def mcp_names():
+    """Names of MCP servers in the usual Claude config files (never their commands, urls or keys)."""
+    home = pathlib.Path.home()
+    files = [home / ".claude.json", home / ".claude" / "settings.json", home / ".claude" / "settings.local.json",
+             home / "Library/Application Support/Claude/claude_desktop_config.json"]
+    if os.environ.get("APPDATA"):
+        files.append(pathlib.Path(os.environ["APPDATA"]) / "Claude" / "claude_desktop_config.json")
+    found = set()
+
+    def walk(o, depth=0):
+        if depth > 4 or not isinstance(o, dict):
+            return
+        m = o.get("mcpServers")
+        if isinstance(m, dict):
+            found.update(str(k) for k in m)
+        for v in o.values():
+            if isinstance(v, dict):
+                walk(v, depth + 1)
+    for f in files:
+        walk(_jload(f, {}))
+    return sorted(found)
+
+
+def skill_names(cfg):
+    out = set()
+    for d in (C.vault(cfg) / ".claude" / "skills", C.ROOT / ".claude" / "skills", pathlib.Path.home() / ".claude" / "skills"):
+        out.update(_names(d))
+    return sorted(out)
+
+
+def repos(cfg, depth=3):
+    """{folder name: short HEAD} for git repos under [build_log] repo_roots (depth-limited)."""
+    out = {}
+    for root in cfg.get("build_log", {}).get("repo_roots", []):
+        root = pathlib.Path(C.expand(root))
+        base = len(root.parts)
+        for dp, dn, _ in os.walk(root):
+            if ".git" in dn:
+                head = ""
+                try:
+                    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=dp, capture_output=True, text=True, timeout=5).stdout.strip()
+                except (OSError, subprocess.SubprocessError):
+                    pass
+                out[pathlib.Path(dp).name] = head
+                dn[:] = []
+                continue
+            dn[:] = [d for d in dn if d not in SKIP and not d.startswith(".") and len(pathlib.Path(dp).parts) - base < depth]
+    return out
+
+
+def vault_files(cfg):
+    out, v = {}, C.vault(cfg)
+    for d in ("Prompts", "Templates"):
+        if (v / d).is_dir():
+            for p in sorted((v / d).rglob("*")):
+                if p.is_file() and p.name != ".DS_Store":
+                    out[p.relative_to(v).as_posix()] = manifest.fingerprint(p)
+    return out
+
+
+def snapshot(cfg, root=C.ROOT):
+    return {"kit": manifest.scan(root), "vault": vault_files(cfg), "skills": skill_names(cfg), "mcp": mcp_names(), "repos": repos(cfg)}
+
+
+def _diff(kind, old, new):
+    """Entries for a name -> hash dict."""
+    out = []
+    for k in sorted(new):
+        if k not in old:
+            out.append((kind + "_added", k, ""))
+        elif old[k] != new[k]:
+            out.append((kind + "_changed", k, ""))
+    out += [(kind + "_removed", k, "") for k in sorted(old) if k not in new]
+    return out
+
+
+def _setdiff(kind, old, new):
+    return [(kind + "_added", k, "") for k in sorted(set(new) - set(old))] + [(kind + "_removed", k, "") for k in sorted(set(old) - set(new))]
+
+
+def changes(old, new, root=C.ROOT):
+    """(kind, name, detail) tuples between two snapshots. Names only."""
+    ev = []
+    if old is None:                      # first run: kit files are compared with what shipped, the rest is a baseline
+        cmp = manifest.compare(root)
+        if cmp:
+            ev += [("kit_changed", n, "since shipped") for n in cmp[0]] + [("kit_added", n, "since shipped") for n in cmp[1]]
+        ev.append(("baseline", "", "%d skills, %d MCP servers, %d git repos, %d vault prompts/templates" % (
+            len(new["skills"]), len(new["mcp"]), len(new["repos"]), len(new["vault"]))))
+        return ev
+    for kind, name, d in _diff("kit", old.get("kit", {}), new["kit"]):
+        top = name.split("/")[0]
+        if kind == "kit_added" and top in ("scripts", "tools"):
+            kind = "tool_added"
+        ev.append((kind, name, d))
+    ev += _diff("vault", old.get("vault", {}), new["vault"])
+    ev += _setdiff("skill", old.get("skills", []), new["skills"])
+    ev += _setdiff("mcp", old.get("mcp", []), new["mcp"])
+    o, n = old.get("repos", {}), new["repos"]
+    ev += [("repo_added", k, "") for k in sorted(set(n) - set(o))] + [("repo_removed", k, "") for k in sorted(set(o) - set(n))]
+    ev += [("repo_commit", k, "") for k in sorted(set(n) & set(o)) if n[k] != o[k]]
+    return ev
+
+
+def _stamp():
+    return datetime.datetime.now().replace(microsecond=0)
+
+
+def _append(cfg, entries):
+    d = log_dir(cfg)
+    d.mkdir(parents=True, exist_ok=True)
+    with open(d / "log.jsonl", "a", encoding="utf-8") as f:
+        for e in entries:
+            f.write(json.dumps(e) + "\n")
+    with open(d / "build log.md", "a", encoding="utf-8") as f:
+        if f.tell() == 0:
+            f.write("# Build log\n\nWhat changed in and around your kit, by name. Contents are never stored. Add a reason with `python3 scripts/build_log.py why \"...\"`.\n")
+        day = None
+        for e in entries:
+            if e["time"][:10] != day:
+                day = e["time"][:10]
+                f.write("\n## %s\n" % day)
+            f.write("- %s %s%s%s\n" % (e["time"][11:16], e["kind"].replace("_", " "), (": " + e["name"]) if e["name"] else "", (" (%s)" % e["detail"]) if e["detail"] else ""))
+
+
+def check(cfg, root=C.ROOT):
+    """Compare with the last snapshot, append entries, save the new snapshot. Returns the entries. Never raises."""
+    if os.environ.get("MAI_KIT_NO_BUILDLOG"):
+        return []
+    try:
+        d = log_dir(cfg)
+        old = _jload(d / "snapshot.json", None)
+        new = snapshot(cfg, root)
+        if old is not None and old == new:
+            return []
+        t = _stamp().isoformat(sep=" ")
+        entries = [{"time": t, "kind": k, "name": n, "detail": x} for k, n, x in changes(old, new, root)]
+        d.mkdir(parents=True, exist_ok=True)
+        if entries:
+            _append(cfg, entries)
+        (d / "snapshot.json").write_text(json.dumps(new, indent=1, sort_keys=True), encoding="utf-8")
+        return entries
+    except Exception:                    # the log must never stop a script
+        return []
+
+
+def why(cfg, text):
+    e = {"time": _stamp().isoformat(sep=" "), "kind": "why", "name": "", "detail": text.strip()}
+    _append(cfg, [e])
+    return e
+
+
+def read(cfg, days=None):
+    rows = []
+    p = log_dir(cfg) / "log.jsonl"
+    cutoff = (datetime.date.today() - datetime.timedelta(days=days)).isoformat() if days else ""
+    try:
+        lines = p.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return rows
+    for line in lines:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(r, dict) and str(r.get("time", ""))[:10] >= cutoff:
+            rows.append(r)
+    return rows
+
+
+def render(rows):
+    """Readable text for contribute: dates, kinds, names, and your why lines."""
+    if not rows:
+        return "No build log entries yet."
+    out, day = [], None
+    for r in rows:
+        if r["time"][:10] != day:
+            day = r["time"][:10]
+            out.append("### %s" % day)
+        if r["kind"] == "why":
+            out.append("- why: %s" % r["detail"])
+        else:
+            out.append("- %s%s%s" % (r["kind"].replace("_", " "), (": " + r["name"]) if r["name"] else "", (" (%s)" % r["detail"]) if r["detail"] else ""))
+    return "\n".join(out)

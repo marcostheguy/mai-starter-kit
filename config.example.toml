@@ -65,6 +65,13 @@ allow_terms = []                    # words to remove from it, if you use one in
 dest = "~/MyVault-backups"          # must be outside the vault
 keep = 7
 
+[build_log]                         # runs by itself on every kit script; names and hashes only
+repo_roots = []                     # folders that hold your git repos, e.g. ["~/code"]
+
+[chat_audit]                        # optional local-model pass of scripts/chat_audit.py (never uploads)
+local_url = "http://localhost:1234/v1/chat/completions"
+local_model = ""
+
 [reel]
 groq_key_name = "groq"
 frames = 6

@@ -29,6 +29,8 @@ def scan(root, terms):
     for dp, dn, fn in os.walk(root):
         dn[:] = [d for d in dn if d not in SKIP_DIRS]
         for name in fn:
+            if name == ".git":      # a git worktree's pointer file
+                continue
             p = pathlib.Path(dp) / name
             rel = str(p.relative_to(root))
             if p.is_symlink():
