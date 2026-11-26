@@ -107,7 +107,7 @@ def hint(cfg, name):
 
 def main(argv=None):
     p = cli.parser(__doc__.split("\n")[0])
-    p.add_argument("action", choices=["status", "hint", "list"])
+    p.add_argument("action", nargs="?", default="status", choices=["status", "hint", "list"])
     p.add_argument("name", nargs="?")
     args, cfg = cli.start(p, None, argv)
     if args.action == "list":
