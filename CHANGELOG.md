@@ -24,7 +24,7 @@
     - **TIERS:** the trade at the top, orchestration wired in at 60%, **timeline reconstruction and looking ahead** (day, week, month, quarter, year before and after, until the whole timeline is rebuilt), and "When (planned)".
     - **Tutorial:** section 1 "Yes or no, piece by piece"; section 9 **the build-ask threshold**; section 10 contribute as the usage policy, with when to run it.
     - **CONTRIBUTE:** "Why this exists: the usage policy" and "When to run it".
-    - **Vault template `CLAUDE.md` rule 7** is now the build-ask threshold: build without asking only when small (under ~100k tokens and $0.50), sandboxed, installing nothing, sending nothing and easy to undo; otherwise ask in one line first.
+    - **Vault template `CLAUDE.md` rule 7** is now the build-ask threshold: build without asking only when small (under ~500k tokens and $1; first set at 100k and $0.50, raised the same day: a single build turn passes 100k), sandboxed, installing nothing, sending nothing and easy to undo; otherwise ask in one line first.
     - **Two fixes the clean-room test found:** `know_report.py` with no subcommand now shows today's summary instead of exiting 1 (so `--dry-run` passes); the know-layer tests no longer use a word on the leak-check list (they use another health word), and one TIERS line was reworded, so `tools/scrub.py` finds 0 hits again. Clean-room test: all passed.
 
 ## Unreleased (v0.4, blocks 1-2)
