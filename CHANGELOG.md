@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (v0.4, block 1)
+1. **The know layer: `kitlib/know.py`.** Three record types (routing card, build card, receipt) stored append-only in `private_dir/know/YYYY-MM-DD.jsonl`, latest line per id wins. Every write goes through `validate()` which blocks free text (forbidden keys `text`, `content`, `body`, `prompt`, `message`, `transcript`), enforces string length caps, and checks enum values. Names and counts only, never text.
+2. **Classify and route.** `classify(cfg, path, findings)` determines a privacy class from provenance (config `[know] classes`: longest folder-prefix match), content (privacy scan findings), or default. `route(cfg, privacy_class, local_available)` maps each class to cloud, local or none destinations from `[know] routes`.
+3. **`scripts/know_report.py`.** Three subcommands: `day` (summary line and per-project table), `card` (one routing card as markdown), `project` (build cards newest first with linked routing cards and destinations).
+4. **Config: `[know]` section** added to `DEFAULTS` and `config.example.toml` with `default_class`, `classes` (folder-prefix → class), and `routes` (class → cloud/local/none).
+5. **Tests: 36 new tests** in `tests/test_know.py` covering validation, write/read, classify, route, link, totals, day_line, card_markdown, and the report script's CLI.
+6. **Review fixes (block 1):** forbidden keys are case-insensitive; `health` and `never` always route to hold regardless of config; invalid `[know] classes` values and unknown link ids raise `KnowError`; prefix matching uses path segments not raw `startswith`; relinking updates the old build card; `read_all()` provides cross-day dedup; `read_day()` skips and counts invalid lines; `_day_path()` validates date format; CLI tests assert stdout content.
+
 ## v0.3.6 (2026-11-30)
 1. **WHY idea 8: you know where your data went, and that it was enough.** From a friend's first walk-through (2026-11-30). Says plainly what exists (privacy log, usage log) and what is planned (a per-task receipt, a "what I still need from you" step).
 2. **WHY idea 6 extended:** all personal data is gated, and the assistant decides which model may see it (personal to a local model, public to a cheap cloud model, health records to none). Marked planned: today the gate blocks or logs.

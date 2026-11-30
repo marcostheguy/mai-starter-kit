@@ -68,6 +68,19 @@ keep = 7
 [build_log]                         # runs by itself on every kit script; names and hashes only
 repo_roots = []                     # folders that hold your git repos, e.g. ["~/code"]
 
+[know]                              # the know layer: routing cards, build cards, receipts (names and counts, never text)
+default_class = "personal"          # what an input is when nothing says otherwise
+
+[know.classes]                      # folder prefix -> class, e.g. "Journal/" = "personal"
+
+[know.routes]
+public = "cloud"                    # where each privacy class goes: cloud, local, or none
+personal = "local"
+health = "none"
+never = "none"
+unknown = "local"
+# health and never are always held; the config can't change that
+
 [chat_audit]                        # optional local-model pass of scripts/chat_audit.py (never uploads)
 local_url = "http://localhost:1234/v1/chat/completions"
 local_model = ""

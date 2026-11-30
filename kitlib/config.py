@@ -54,6 +54,11 @@ DEFAULTS = {
                 "extra_terms": [], "health_terms": [], "allow_terms": []},
     "backup": {"dest": "~/MyVault-backups", "keep": 7},
     "build_log": {"repo_roots": []},       # folders that hold your git repos (names and latest commit id only)
+    "know": {                              # the know layer: routing cards, build cards, receipts (names and counts, never text)
+        "default_class": "personal",
+        "classes": {},
+        "routes": {"public": "cloud", "personal": "local", "health": "none", "never": "none", "unknown": "local"},
+    },
     "reel": {"groq_key_name": "groq", "frames": 6},
 }
 
