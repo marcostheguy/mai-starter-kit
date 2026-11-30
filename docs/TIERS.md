@@ -1,10 +1,39 @@
 # The three tiers: 30 / 60 / 100
 
-Draft, 2026-11-24. These are maturity estimates, not measurements: there is no finished 100%.
+Draft, 2026-11-24, revised 2026-11-30. These are maturity estimates, not measurements: there is no finished 100%.
+
+**What this is, in one line** (a friend's read after his first walk-through, 2026-11-30; the maintainer calls it the easiest way to explain the whole thing): one tool for any task, which uses the cheapest model that can do it, works out what it still needs from you, and lets you **know** where your data went and that it was enough.
 
 - **30% = the basic processing layer.**
-- **60% = the input layer and the output layer.**
-- **100% = polished, running at full bandwidth with every tool, on a polished UI that works seamlessly across your devices.**
+- **60% = the skill architecture** (the input layer and the output layer, packaged as skills), **then the harness of harnesses.**
+- **100% = your own AI bubble:** a continuous conveyor belt that processes everything around you and everything relevant to you, at full bandwidth, behind a polished interface on all your devices.
+
+**The "know" part grows with each tier** (see WHY ideas 6 and 8):
+- At 30%, a receipt for every task the kit runs: what of yours was read (names and counts), what the privacy gate held back, which model saw the rest, and what it cost. *Planned for v0.4; today the privacy log and usage log record the raw parts.*
+- At 60%, the same receipt across every harness and lane.
+- At 100%, a live receipt that never stops.
+
+**The three records behind it** (WHY idea 8): a work log for each project plus one global log, a diagram for each project, and a routing card for every input step. Build cards (steps in the work log) link to the routing cards of the inputs they used.
+- **The 30% explains and instructs all three.** It ships the formats, the assistant's rules and small scripts, so even the free tier shows its own work.
+- **The 60% makes them automatic** across every harness, and draws them live.
+- **Why both tiers:** the weekly network merge (60%) is built from the work logs and cards people send. If the free tier didn't write them, there would be nothing good to merge.
+
+## Where the 30% stands today (v0.3.6), honestly
+None of the nine ideas in the one-line description above is fully built yet. This is what exists:
+
+| The idea | In the kit today | Status |
+|---|---|---|
+| One tool for any task, cheapest model first | The rule (WHY 5); the code calls one cloud model you configure, plus a local model for one line | rule only |
+| Pulls in new models, evolves | `models_refresh.py` lists new free models (you pick); `contribute.py` sends improvements back | partial |
+| Voice | Instructions only (below) | not built (by design at 30%) |
+| Learns from your own habits | The usage log, the chat audit and the build log collect it; nothing feeds it back yet | partial |
+| Works out what it still needs from you | Not built (closest: the setup interview, the review page) | missing |
+| Shows it had all the relevant data | Not built | missing |
+| Shows where your data went | The privacy log and usage log on every kit call; no receipt per task yet | partial |
+| Safer than the companies' own chat apps | The gate covers the kit's calls, not your own chats with the assistant | partial |
+| All personal data gated; the assistant picks the model | The gate blocks or logs; sorting by kind and sending personal text to a local model is planned | partial |
+
+**Next (v0.4, being built):** the receipt and routing cards, routing by kind of data, the "what I still need from you" step, per-project work logs and the diagram index.
 
 ## How you get there: 0 → 30 → 60% and up (planned, not built yet)
 A server that installs the maintainer's whole system on your computer, so you end up with exactly the same setup. It walks you through every install step the maintainer has done and checks in with you along the way. With your OK it takes over your screen (computer use) and does the steps itself. The final click, every sign-in and every password stay yours. Then it keeps going as a loop: the maintainer mixes and polishes the best of his products into a new build, it goes onto your machine, you run it and add a little, and what you improve passes back (`contribute.py`). Each round gets better for everyone.
@@ -26,9 +55,14 @@ The kit does not ship a voice program. It points you to one you build in about a
 4. **Plug it into Claude:** the voice program sends what you said as text to Claude (the API, or Claude Code) and speaks the reply.
 Caveats: this works best on a **Mac Mini** (or another computer that stays on and has memory to spare). A voice that listens all day and can act is a security risk: keep it out of your private folders. If you do not care about that, you can use the Hermes agent voice or a "Jarvis"-style voice project instead and plug that in. Run text through the privacy gate before it leaves your machine (`privacy.gate`).
 
-## 60%: the input layer and the output layer (paid, "advanced")
-**$250 total, or 2 × $125.** What it fundamentally buys you: **continuous updates from the whole network** of people using this system. Every friend's fixes and improvements (sent back with `contribute.py`) are merged, tested and shipped to everyone as new builds. It also includes **an onboarding session**.
+## 60%: the skill architecture, then the harness of harnesses (paid, "advanced")
+**To join: $250 if you are a student, $500 if you are working.** The 60% is private: neither its code nor its builds are public. They go only to people who have joined. What it fundamentally buys you: **continuous updates from the whole network** of people using this system. Every friend's fixes and improvements (sent back with `contribute.py`) are merged, tested and shipped to everyone as new builds. It also includes **an onboarding session**.
 - **Where the merging happens:** the maintainer merges and runs every build on his own Mac Mini, which this tier helps buy, so each build has run on one machine before it reaches yours.
+- **How a new build reaches you (revised 2026-11-30):** the 60% lives on the maintainer's machine. Everyone who paid toward that hardware gets each new build from it, so they always run the newest version. Once a week, the build logs and contributions people chose to send (each through `contribute.py`, with their typed yes; nothing is ever pulled) are extracted, merged and tested there. They go into the next 60% build, and whatever suits the free tier goes back into the 30% repository. **Later (planned):** everyone gets their own hardware for their own computation, and the network runs across those machines.
+
+**The skill architecture** is what the 60% mainly is: every capability below (the input layer, the output layer, voice) packaged as a skill your assistant loads when a task needs it, so the tools plug together instead of sitting as separate scripts.
+
+**The harness of harnesses** is the next step: one place that runs many agent harnesses side by side, one per project or process, each with its own models and agents. It sends each job to the cheapest harness that can do it, and shows every step as it happens so you can stop or reroute it. Not built.
 - **Or run it yourself:** get a server (or any computer that stays on) and merge and run the network's builds there as a personal skill. That helps everyone: one more machine that tries each build.
 - **Contribute earnestly and you don't pay for the hardware.** Real reports and fixes through `contribute.py` count.
 
@@ -45,5 +79,20 @@ Caveats: this works best on a **Mac Mini** (or another computer that stays on an
 - **Your agents and APIs sheet:** one page listing every model, API, subscription and connector you use, with what each costs and what data it may see. Your assistant reads it to pick the cheapest tool that is allowed for each job. We build yours together in the onboarding session.
 - Continuous updates, curated contributions from the group, and the onboarding session for everything else.
 
-## 100%: polished, at full bandwidth
-Every tool available, running at the maximum possible bandwidth, behind a polished interface that works seamlessly across your devices. This is the goal, and it is not built yet. Beyond that there is no end point: a world you can walk through instead of a list of files, assistants that answer live, and whatever the group builds next.
+## 100%: your own AI bubble (the goal, not built)
+In the maintainer's words (2026-11-30): you go into your own AI bubble, with a continuous conveyor belt processing everything around you and everything relevant to you that could possibly exist. Five parts:
+- **The past, sorted perfectly and continuously:** every old note, journal, message and file, sorted, and kept sorted as it grows.
+- **The present, captured completely:** total real-time capture (what you say and hear, your screen, your messages, your sensors), with nothing missed.
+- **Filtered at maximum bandwidth:** everything coming in is checked live for personal material and filed away by class, so personal data only ever goes where you allow.
+- **Compute on demand:** when a job is bigger than your own machine, the system rents servers by itself, or puts tokens into the right infrastructure out of everything available.
+- **Polished:** every tool at full bandwidth, behind one interface that works seamlessly across your devices.
+
+**Obstacles: the hard problems, none of them solved yet** (2026-11-30)
+1. **Money.** Renting servers by itself means spending money by itself. Current answer: it spends only inside a budget you set, and anything over that waits for your yes.
+2. **Other people.** Total capture records everyone around you, not just you. Current answer: their words and data pass the same gate as yours, and some places (a clinic, a friend who didn't agree) are never captured.
+3. **Attention.** A system that processes everything should take less of your attention, not more. Current answer: the conveyor runs without you, and one switch turns capture off; you always know when it is on.
+4. **Completeness can't be proven, only shown.** The honest version is coverage: what it searched, found, used and skipped, and why. A receipt is only as honest as what writes it, so it comes from the logs, never from a model describing itself.
+5. **The build machine is everyone's supply chain.** One bad contribution could reach every member. The answer: tests, a second model family reviewing every build, the maintainer's machine running each build before anyone else, and signed releases.
+6. **Regulated data.** Health and biometric data, especially in therapy, fall under health-privacy law. That work stays outside the kit until it is handled properly.
+
+Beyond that there is no end point: a world you can walk through instead of a list of files, assistants that answer live, and whatever the group builds next.

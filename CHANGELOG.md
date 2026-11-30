@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.3.6 (2026-11-30)
+1. **WHY idea 8: you know where your data went, and that it was enough.** From a friend's first walk-through (2026-11-30). Says plainly what exists (privacy log, usage log) and what is planned (a per-task receipt, a "what I still need from you" step).
+2. **WHY idea 6 extended:** all personal data is gated, and the assistant decides which model may see it (personal to a local model, public to a cheap cloud model, health records to none). Marked planned: today the gate blocks or logs.
+3. **Build log, every step:** the repository `CLAUDE.md` and the vault template's `CLAUDE.md` (rule 12) now tell the assistant to add a `build_log.py why` line after every change, name any diagram it added or changed, and show the day's entries at the end of a session. Vault template rule 13: the gating rule above.
+4. **TIERS revised (2026-11-30).**
+   - A one-line description at the top (a friend's read).
+   - The "know" part (the receipt) is shown growing with each tier.
+   - 60% is now the skill architecture, then the harness of harnesses. A new build reaches you from the maintainer's machine if you paid toward the hardware. Contributions are extracted weekly, only what people chose to send. Later, everyone gets their own hardware.
+   - 100% is defined as your own AI bubble: the past sorted continuously, total real-time capture, live filtering for personal material, compute rented on demand, and a polished interface. Three things hold even at 100%: a budget, the same gate for other people's data, and an off switch.
+5. **The morning routine, in full** (`vault-template/Prompts/morning.md`). The maintainer's own brief shape, made generic: focus line, this week, an expiring banner, yesterday and what slipped, 3-5 signal items each with a first action and its minutes, who you're waiting on and for how many days, today with a ladder (floor, good day, ceiling) plus a work spot and a feeler, the assistant's own tasks, prep status for events in the next 3 weeks, tomorrow, the week conveyor belt, sleep and state as tallies, deadlines in 7 days, loop health. Then a debrief in the chat: three lines (yesterday, today, tomorrow) and one question.
+6. **A focus line** at the top of `NOW.md`: one line per era, quarter or block, kept in three versions: the one you wanted, the one that happened, and the one you see in hindsight. The morning brief opens with it. The Sunday reset keeps it, moves an ended block's lines to "Past focus lines" and asks for the next one.
+7. **WHY idea 9: plan for both extremes.** The maintainer's view: the odds that anything AI-related makes money are almost zero, and the odds that AI flattens work in its current form are almost certain, so acknowledge both and build them into your system. For the kit: its first job is the hours of your own work, it teaches you to change it yourself, and its money stays small.
+8. **The know layer, named (WHY idea 8).** Three records for every project: a work log (one per project plus one global log), a diagram, and a routing card for every input step. Build cards link to the routing cards they used. The 30% explains and instructs all three; the 60% makes them automatic (TIERS).
+9. **TIERS, second pass.**
+   - "Where the 30% stands today": the nine ideas, each marked rule only, partial, missing or not built.
+   - The 60% is private (neither code nor builds are public). To join: $250 for students, $500 for people who are working.
+   - The 100% has six obstacles, none of them solved yet: money, other people, attention, completeness, the build machine, regulated data.
+
 ## v0.3.5 (2026-11-26)
 1. **Build log** (`scripts/build_log.py`, `kitlib/buildlog.py`): runs on every kit script start and in `contribute.py`. Records, by name and fingerprint only, kit files you changed, scripts or tools you added, vault Prompts/Templates edits, new Claude skills, MCP server names, and git repos under `[build_log] repo_roots`. Writes `build log/log.jsonl` and `build log.md` in your private folder. `build_log.py why "..."` adds a one-line reason.
 2. **Chat audit** (`scripts/chat_audit.py`): counts from your chat copies (chats per day, turns, asks spotted, how many look routed). Optional `--model` mood line from a model on your own computer (`llm.chat_local`, localhost only). Never uploads.

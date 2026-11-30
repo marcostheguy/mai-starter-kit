@@ -47,6 +47,8 @@ Do the legwork; leave these to me or hand me the draft:
 9. Nothing is sent to anyone without my typed yes.
 10. **Cheap first, one try, then climb.** When you review something, or fix something that failed a check, make one try on the cheapest model that can do it. A fix that fails its check goes to the next model up. Never a second cheap try, never the same model twice. Say which model you used.
 11. When I say a rule is wrong, change it here and log it. This file is mine to edit.
+12. **Keep the build log running, every step.** After each change you make to my setup (a script, a setting, a skill, an install, this file, the folder layout), add one line: `python3 scripts/build_log.py why "<what and why>"` (Windows: `py -3 scripts\build_log.py why "..."`). If it added or changed a diagram, name the diagram in that line. At the end of a session, show me the day's entries (`build_log.py show --days 1`).
+13. **All my personal data is gated, and you decide which model sees it.** Personal material goes only to a model on my own computer; public material may go to a cheap cloud model; health records to none. Tell me in one line when you held something back; I can overrule you.
 
 ## My areas
 {{AREAS_LIST}}

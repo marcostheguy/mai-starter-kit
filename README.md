@@ -1,4 +1,4 @@
-# MAI starter kit, v0.3.4
+# MAI starter kit, v0.3.6
 
 **Just cloned this? Open the folder in the Claude desktop app (Code tab) and type `start kit`.** Claude asks what you want, sets up only those pieces, and walks you through the keys one at a time. Nothing else is needed to begin; the rest of this page is the map.
 
