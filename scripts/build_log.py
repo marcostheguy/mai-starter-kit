@@ -16,16 +16,27 @@ def main(argv=None):
     p.add_argument("action", nargs="?", default="check", choices=["check", "why", "show"])
     p.add_argument("text", nargs="*", help="the reason, for 'why'")
     p.add_argument("--days", type=int)
+    p.add_argument("--project", default="none", help="project name for the build card")
+    p.add_argument("--files", help="comma-separated list of files changed")
+    p.add_argument("--tests", help="test results or count")
+    p.add_argument("--review", help="review notes")
+    p.add_argument("--minutes-saved", type=int, help="minutes saved by this step")
     args, cfg = cli.start(p, None, argv)
     if args.action == "why":
         if not args.text:
-            print("give one line: build_log.py why \"what and why\"")
+            print('give one line: build_log.py why "what and why"')
             return 2
         if args.dry_run:
             print("[dry-run] would add a why line")
             return 0
-        buildlog.why(cfg, " ".join(args.text))
-        print("added")
+        file_list = [f.strip() for f in args.files.split(",")] if args.files else None
+        bc_id = buildlog.why(cfg, " ".join(args.text), project=args.project,
+                             files=file_list, tests=args.tests, review=args.review,
+                             minutes_saved=args.minutes_saved)
+        if bc_id:
+            print("added %s" % bc_id)
+        else:
+            print("added the why line; no build card was written (see the know folder)")
         return 0
     if args.action == "check":
         print("checked (the check also runs on every kit script)" if not args.dry_run else "[dry-run] no check, nothing written")

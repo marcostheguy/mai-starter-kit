@@ -8,11 +8,34 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import subprocess
 
 from . import config as C, manifest
 
 SKIP = {"node_modules", ".venv", "venv", "__pycache__", "Library", ".Trash"}
+
+_SAFE_NAME_RE = re.compile(r"^[a-zA-Z0-9 _-]+$")
+
+
+def _safe_project_name(name):
+    """Return a filesystem-safe version of a project name."""
+    safe = "".join(c if _SAFE_NAME_RE.match(c) else "_" for c in str(name))
+    return safe.strip() or "unnamed"
+
+
+def _escape_md(text):
+    """Escape characters that have special meaning in Markdown/HTML headings."""
+    text = str(text)
+    # Escape HTML specials first
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    # Escape Markdown specials
+    text = text.replace("`", "&#96;").replace("[", "&#91;").replace("]", "&#93;")
+    text = text.replace("*", "&#42;").replace("_", "&#95;")
+    # Escape leading #
+    if text.startswith("#"):
+        text = "&#35;" + text[1:]
+    return text
 
 
 def log_dir(cfg):
@@ -121,8 +144,8 @@ def changes(old, new, root=C.ROOT):
         cmp = manifest.compare(root)
         if cmp:
             ev += [("kit_changed", n, "since shipped") for n in cmp[0]] + [("kit_added", n, "since shipped") for n in cmp[1]]
-        ev.append(("baseline", "", "%d skills, %d MCP servers, %d git repos, %d vault prompts/templates" % (
-            len(new["skills"]), len(new["mcp"]), len(new["repos"]), len(new["vault"]))))
+        ev.append((("baseline", "", "%d skills, %d MCP servers, %d git repos, %d vault prompts/templates" % (
+            len(new["skills"]), len(new["mcp"]), len(new["repos"]), len(new["vault"])))))
         return ev
     for kind, name, d in _diff("kit", old.get("kit", {}), new["kit"]):
         top = name.split("/")[0]
@@ -182,10 +205,85 @@ def check(cfg, root=C.ROOT):
         return []
 
 
-def why(cfg, text):
-    e = {"time": _stamp().isoformat(sep=" "), "kind": "why", "name": "", "detail": text.strip()}
+def why(cfg, text, project="none", files=None, tests=None, review=None, minutes_saved=None):
+    """Add a why line to the build log and write a build card. Returns the build card id if one was written."""
+    detail = text.strip()
+    # Scan for private content before writing to the log
+    bc_id = None
+    try:
+        from . import privacy
+        findings = privacy.scan(cfg, detail)
+        if findings:
+            cats = sorted({f["category"] for f in findings})
+            detail = "[held: %s]" % ", ".join(cats)
+    except Exception:
+        detail = "[held: scan failed]"   # fail closed: if the scan can't run, the text is not kept
+    e = {"time": _stamp().isoformat(sep=" "), "kind": "why", "name": "", "detail": detail}
     _append(cfg, [e])
-    return e
+    # Write a build card
+    try:
+        from . import know
+        step = detail[:160]              # the scanned line, so held text never reaches the card
+        bc = know.build_card(
+            project=project,
+            step=step,
+            why=detail[:200],
+            files=files or [],
+            tests=tests or "none",
+            review=review or "none",
+            minutes_saved=minutes_saved,
+        )
+        bc_id = know.write(cfg, bc)
+    except Exception:
+        pass
+    return bc_id
+
+
+def _write_project_log(cfg, name):
+    """Write the project's log page to <build log dir>/projects/<safe name>.md."""
+    from . import know
+    safe = _safe_project_name(name)
+    d = log_dir(cfg) / "projects"
+    d.mkdir(parents=True, exist_ok=True)
+    rcs, _ = know.read_all(cfg)
+    # Find build cards for this project
+    bcs = [r for r in rcs if r.get("type") == "build_card" and r.get("project") == name]
+    bcs.sort(key=lambda r: r.get("time", ""), reverse=True)
+    lines = ["# Project: %s\n" % _escape_md(name)]
+    for bc in bcs:
+        step = bc.get("step", "(no step)")
+        bc_id = bc.get("id", "?")
+        lines.append("## %s — %s" % (step, bc.get("time", "")[:16]))
+        why = bc.get("why")
+        if why and why != "none":
+            lines.append("Why: %s" % why)
+        files = bc.get("files")
+        if files:
+            lines.append("Files: %s" % ", ".join(files))
+        review = bc.get("review")
+        if review and review != "none":
+            lines.append("Review: %s" % review)
+        tests = bc.get("tests")
+        if tests and tests != "none":
+            lines.append("Tests: %s" % tests)
+        minutes = bc.get("minutes_saved")
+        if minutes is not None:
+            lines.append("Minutes saved: %d" % minutes)
+        # Linked routing cards with class and destinations
+        rc_ids = bc.get("routing_cards") or []
+        if rc_ids:
+            lines.append("Linked routing cards:")
+            for rid in rc_ids:
+                rc = next((r for r in rcs if r.get("id") == rid), None)
+                if rc:
+                    pc = rc.get("privacy_class", "?")
+                    dests = rc.get("destinations", [])
+                    dest_str = ", ".join(dests) if dests else "none"
+                    lines.append("  - %s [%s] → %s" % (rid, pc, dest_str))
+                else:
+                    lines.append("  - %s (not found)" % rid)
+        lines.append("")
+    (d / ("%s.md" % safe)).write_text("\n".join(lines), encoding="utf-8")
 
 
 def read(cfg, days=None):

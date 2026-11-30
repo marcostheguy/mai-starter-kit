@@ -1,12 +1,34 @@
 # Changelog
 
-## Unreleased (v0.4, block 1)
+## Unreleased (v0.4, blocks 1-2, post-Codex fixes)
+
+12. **Block 2 review fixes (2026-11-30).**
+    - **Recursive string scan:** `write()` now walks every string value in a record, not just named fields. `input`, `project`, `task`, `coverage.searched[]`/`scope[]`, `files[]` and all nested strings are scanned. Keys `id`, `type`, `time`, `started`, `ended`, `payload_hash` and record-id lists (`cards`, `routing_cards`, `derived_from`, `build_card`) are skipped.
+    - **`route_decision` is a dict, not a repr string.** Stored as `{"action": ..., "destinations": [...]}` inside the record. Old string values are treated as unreadable (`action: "unknown"`). `validate()` accepts the nested dict.
+    - **Hash key creation hardened.** Uses `os.O_CREAT | os.O_EXCL | os.O_WRONLY` (mode 0o600). On `FileExistsError` reads the existing one. Accepts only exactly 64 hex characters; anything else raises `KnowError("bad key file")`. On POSIX, existing keys are `chmod`'d to 0o600. A bad key writes the card with `payload_hash=None` and `verification="partial"`.
+    - **Enforce covers `chat_local` too.** With `[know] enforce = true`, a direct `chat_local()` call whose class is `health` or `never` writes a hold card and raises `Blocked`.
+    - **Card write failure never silent.** On any exception in `_write_routing_card`, a `know_write_failed: true` flag is added to the usage log line (via `extra` dict on `_log_usage`). `system + "\n" + user` is computed inside a try.
+    - **Unknown classes fail closed.** `strictest("bogus", "public")` → `"personal"`. A parent with `privacy_class="bogus"` makes a public child at least `personal`.
+    - **`why()` scans text before writing.** Health words in `buildlog.why()` detail are replaced with `[held: health]` before the build log entry is written.
+    - **Receipt can't call itself verified.** Caller-supplied `verification="verified"` is ignored unless `cards_data` is given and every card is `source="gateway"` and `verified`.
+    - **Project page headings escaped.** Project names in `_write_project_log` and `know_report.py` output are escaped for Markdown/HTML (`_escape_md` helper).
+    - **Tests hardened.** Enforce-true personal test patches the local opener, not `chat_local`; card-write-failure test asserts `know_write_failed` in usage log; health-hold tests use `assertRaises`. Removed unused `traceback` import.
+    - **Tests: 20 new,** total 196.
+13. **Closing fixes after Codex's re-check (2026-11-30).** The why line's build card takes the scanned line, so held text never reaches it; if the scan itself fails, the line is kept as `[held: scan failed]`; `route_decision` must be a dict or nothing; a hash key file others can read, whose permissions can't be fixed, is refused (the card is then `partial`, with no hash); bad call arguments mark the card `partial`; `build_log.py why` says when no build card was written. 3 new tests, total 199.
+    - **Known gap, for block 3:** a receipt's `verified` is computed from the card data the caller passes in. A receipt that reads its cards from the know folder itself (so it can't be handed made-up cards) comes with the main-chat hook.
+
+## Unreleased (v0.4, blocks 1-2)
 1. **The know layer: `kitlib/know.py`.** Three record types (routing card, build card, receipt) stored append-only in `private_dir/know/YYYY-MM-DD.jsonl`, latest line per id wins. Every write goes through `validate()` which blocks free text (forbidden keys `text`, `content`, `body`, `prompt`, `message`, `transcript`), enforces string length caps, and checks enum values. Names and counts only, never text.
 2. **Classify and route.** `classify(cfg, path, findings)` determines a privacy class from provenance (config `[know] classes`: longest folder-prefix match), content (privacy scan findings), or default. `route(cfg, privacy_class, local_available)` maps each class to cloud, local or none destinations from `[know] routes`.
 3. **`scripts/know_report.py`.** Three subcommands: `day` (summary line and per-project table), `card` (one routing card as markdown), `project` (build cards newest first with linked routing cards and destinations).
 4. **Config: `[know]` section** added to `DEFAULTS` and `config.example.toml` with `default_class`, `classes` (folder-prefix → class), and `routes` (class → cloud/local/none).
 5. **Tests: 36 new tests** in `tests/test_know.py` covering validation, write/read, classify, route, link, totals, day_line, card_markdown, and the report script's CLI.
 6. **Review fixes (block 1):** forbidden keys are case-insensitive; `health` and `never` always route to hold regardless of config; invalid `[know] classes` values and unknown link ids raise `KnowError`; prefix matching uses path segments not raw `startswith`; relinking updates the old build card; `read_all()` provides cross-day dedup; `read_day()` skips and counts invalid lines; `_day_path()` validates date format; CLI tests assert stdout content.
+7. **Block 2: every model call leaves a routing card.** `llm.chat()` and `llm.chat_local()` write one routing card per call with source, verification, destinations, tokens, and a payload hash (never the text). Free-text fields in records are scanned by the privacy gate before writing. New routing card fields: `authority`, `purpose`, `derived_from`, `source`, `verification`, `payload_hash`, `route_decision`.
+8. **Enforce mode.** New `[know] enforce` config (default false) lets the route table control behaviour: personal text is redirected to the local model, health and never are held. `know_report.py day` shows "would have held or moved N calls" when enforce is off.
+9. **Build cards from why lines.** `buildlog.why()` now writes a build card alongside the log entry. `scripts/build_log.py why` gains `--project`, `--files`, `--tests`, `--review`, `--minutes-saved`. `know_report.py project --write` writes a per-project log page to the build log directory.
+10. **Receipt verification.** Receipts compute `verification` from their cards (verified/partial/unknown). Coverage gains new keys (`scope`, `inventory`, `inspected`, `failed`, etc.) with backward compat for old keys. `minutes_saved` added to build cards and receipts. `day_line()` shows unverified count.
+11. **Tests: new `test_know_gateway.py`** covering gateway-written routing cards, enforce mode, free-text scanning, build card integration, and payload hashing.
 
 ## v0.3.6 (2026-11-30)
 1. **WHY idea 8: you know where your data went, and that it was enough.** From a friend's first walk-through (2026-11-30). Says plainly what exists (privacy log, usage log) and what is planned (a per-task receipt, a "what I still need from you" step).

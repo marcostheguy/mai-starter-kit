@@ -2,31 +2,36 @@
 Routing cards per input step, build cards per work step, a receipt per task;
 names and counts only, never text. Stored append-only in private_dir/know/YYYY-MM-DD.jsonl.
 
-The string caps on short fields (task, why, still_needed, note, review, tests) keep
-them short but do not inspect their content; free text can still hide in these fields.
-Block 2 will run the privacy scan on them before writing, so an assistant line that
-says "the user's blood pressure is 120/80" will be caught and the record held.
+Free-text fields (task, note, step, why, review, tests, still_needed, skipped reasons)
+are scanned with the privacy gate before writing, so an assistant line that says
+"the user's blood pressure is 120/80" will be caught and the record held.
 """
 
 import datetime
+import hmac
 import json
 import os
 import pathlib
 import random
 import re
+import secrets
 
 from . import config as C
 
 FORBIDDEN_KEYS = {"text", "content", "body", "prompt", "message", "transcript"}
 KINDS = {"note", "file", "message", "voice", "web", "code", "other"}
 PRIVACY_CLASSES = {"public", "personal", "health", "never", "unknown"}
-CLASS_SOURCES = {"provenance", "content", "default"}
+CLASS_SOURCES = {"provenance", "content", "default", "inherited"}
 ACTIONS = {"now", "queue", "send", "hold"}
 OWNERS = {"user", "assistant"}
 RUNGS = {0, 1, 2, 3, None}
+AUTHORITIES = {"self", "third_party", "mixed", "unknown"}
+SOURCES = {"gateway", "hook", "assistant"}
+VERIFICATIONS = {"verified", "partial", "unknown"}
 
 STRING_CAPS = {
     "input": 120, "note": 80, "step": 160, "why": 200,
+    "purpose": 40,
 }
 DEFAULT_CAP = 120
 
@@ -43,6 +48,7 @@ ROUTE_DEFAULTS = {
 _VALID_ROUTE_VALUES = {"cloud", "local", "none"}
 
 _DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
 
 
 class KnowError(Exception):
@@ -103,6 +109,62 @@ def _check_strings(obj, path=""):
                 yield from _check_strings(item, "%s[%d]" % (path, i))
 
 
+def _scan_one(cfg, value):
+    """Run privacy.scan on a single string value. Returns (replacement_value, held_dict)."""
+    if not isinstance(value, str) or not value:
+        return value, {}
+    from . import privacy
+    findings = privacy.scan(cfg, value)
+    if not findings:
+        return value, {}
+    cats = sorted({f["category"] for f in findings})
+    held = {}
+    for f in findings:
+        held[f["category"]] = held.get(f["category"], 0) + f["count"]
+    return "[held: %s]" % ", ".join(cats), held
+
+
+# Keys whose string values should NOT be scanned (identifiers, not content)
+_SCAN_SKIP_KEYS = {"id", "type", "time", "started", "ended", "payload_hash"}
+# Keys whose values are record ids (single string or list of strings) — skip entirely
+_ID_LIST_KEYS = {"cards", "routing_cards", "derived_from", "build_card"}
+
+
+def _scan_all_strings(cfg, record):
+    """Walk the entire record recursively and scan every string value with privacy.scan.
+    Skips id-like keys and record-id fields. Returns the updated held dict."""
+    held = dict(record.get("held") or {})
+
+    def walk(obj, parent_key=""):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in _SCAN_SKIP_KEYS:
+                    continue
+                if k in _ID_LIST_KEYS:
+                    continue
+                if isinstance(v, str):
+                    repl, h = _scan_one(cfg, v)
+                    obj[k] = repl
+                    for cat, n in h.items():
+                        held[cat] = held.get(cat, 0) + n
+                elif isinstance(v, (dict, list)):
+                    walk(v, k)
+        elif isinstance(obj, list):
+            if parent_key in _ID_LIST_KEYS:
+                return
+            for i, item in enumerate(obj):
+                if isinstance(item, str):
+                    repl, h = _scan_one(cfg, item)
+                    obj[i] = repl
+                    for cat, n in h.items():
+                        held[cat] = held.get(cat, 0) + n
+                elif isinstance(item, (dict, list)):
+                    walk(item, parent_key)
+
+    walk(record)
+    return held
+
+
 def validate(record):
     """Raise KnowError if the record violates any safety rule. Returns the record on success."""
     # 1. Forbidden keys anywhere (case-insensitive)
@@ -130,6 +192,22 @@ def validate(record):
             raise KnowError("rung %r not in %s" % (record.get("rung"), RUNGS))
         if record.get("places") != len(record.get("destinations") or []):
             raise KnowError("places %r != len(destinations) %d" % (record.get("places"), len(record.get("destinations") or [])))
+        if record.get("authority") not in AUTHORITIES:
+            raise KnowError("authority %r not in %s" % (record.get("authority"), AUTHORITIES))
+        if record.get("source") not in SOURCES:
+            raise KnowError("source %r not in %s" % (record.get("source"), SOURCES))
+        rd = record.get("route_decision")
+        if rd is not None and not (isinstance(rd, dict) and set(rd) <= {"action", "destinations"}):
+            raise KnowError("route_decision must be a dict with action and destinations, or None")
+        if record.get("verification") not in VERIFICATIONS:
+            raise KnowError("verification %r not in %s" % (record.get("verification"), VERIFICATIONS))
+        # derived_from: list of strings that look like rc- ids
+        df = record.get("derived_from")
+        if not isinstance(df, list):
+            raise KnowError("derived_from must be a list, got %s" % type(df).__name__)
+        for did in df:
+            if not isinstance(did, str) or not did.startswith("rc-"):
+                raise KnowError("derived_from entry %r does not look like an rc- id" % did)
 
     return record
 
@@ -164,6 +242,14 @@ def routing_card(**fields):
         "cost": fields.pop("cost", None),
         "build_card": fields.pop("build_card", None),
         "note": fields.pop("note", ""),
+        # Block 2 fields
+        "authority": fields.pop("authority", "unknown"),
+        "purpose": fields.pop("purpose", ""),
+        "derived_from": fields.pop("derived_from", []),
+        "source": fields.pop("source", "assistant"),
+        "verification": fields.pop("verification", "unknown"),
+        "payload_hash": fields.pop("payload_hash", None),
+        "route_decision": fields.pop("route_decision", None),
     }
     card["places"] = len(card["destinations"])
     if fields:
@@ -187,6 +273,8 @@ def build_card(**fields):
         "routing_cards": fields.pop("routing_cards", []),
         "review": fields.pop("review", "none"),
         "tests": fields.pop("tests", "none"),
+        "held": fields.pop("held", {}),
+        "minutes_saved": fields.pop("minutes_saved", None),
     }
     if fields:
         raise KnowError("unknown fields: %s" % list(fields.keys()))
@@ -198,6 +286,7 @@ def receipt(**fields):
     """Return a receipt dict with defaults, id and time computed. Validated."""
     started = fields.pop("started", None) or _now_iso()
     ended = fields.pop("ended", None) or _now_iso()
+    cards_data = fields.pop("cards_data", None)
     rec = {
         "type": "receipt",
         "id": fields.pop("id", None) or new_id("rx"),
@@ -208,7 +297,20 @@ def receipt(**fields):
         "coverage": fields.pop("coverage", {"searched": [], "found": 0, "used": 0, "skipped": []}),
         "still_needed": fields.pop("still_needed", []),
         "totals": {},
+        "held": fields.pop("held", {}),
+        "verification": fields.pop("verification", None),
+        "minutes_saved": fields.pop("minutes_saved", None),
     }
+    # Compute verification from cards_data; caller-supplied value is ignored
+    if cards_data is not None:
+        if not cards_data:
+            rec["verification"] = "unknown"
+        elif all(c.get("source") == "gateway" and c.get("verification") == "verified" for c in cards_data):
+            rec["verification"] = "verified"
+        else:
+            rec["verification"] = "partial"
+    else:
+        rec["verification"] = "unknown"
     if fields:
         raise KnowError("unknown fields: %s" % list(fields.keys()))
     validate(rec)
@@ -232,6 +334,11 @@ def _day_path(cfg, day):
 
 def write(cfg, record):
     """Append a record to today's file. Create folders as needed. Return the id."""
+    held = _scan_all_strings(cfg, record)
+    if held:
+        record["held"] = held
+    elif "held" not in record:
+        record["held"] = {}
     validate(record)
     day = datetime.date.today()
     p = _day_path(cfg, day)
@@ -370,9 +477,27 @@ def totals(cards):
     return out
 
 
-def classify(cfg, path=None, findings=None):
+def strictest(*classes):
+    """Return the strictest privacy class from the given list. Uses STRICTNESS order.
+    Unknown classes are treated as personal (fail closed)."""
+    if not classes:
+        return "unknown"
+    default_score = STRICTNESS.get("personal", 2)
+    best = classes[0] if classes[0] in STRICTNESS else "personal"
+    best_score = STRICTNESS.get(classes[0], default_score)
+    for c in classes[1:]:
+        s = STRICTNESS.get(c, default_score)
+        if s > best_score:
+            best = c if c in STRICTNESS else "personal"
+            best_score = s
+    return best
+
+
+def classify(cfg, path=None, findings=None, authority=None, parents=None):
     """Return (privacy_class, class_source) from provenance, content or default.
-    Provenance wins unless content finds something stricter."""
+    Provenance wins unless content finds something stricter.
+    authority: 'third_party' or 'mixed' can never be 'public' (raised to 'personal').
+    parents: list of routing card dicts; result is at least as strict as the strictest parent."""
     classes_cfg = cfg.get("know", {}).get("classes", {})
     default_class = cfg.get("know", {}).get("default_class", "personal")
 
@@ -407,7 +532,63 @@ def classify(cfg, path=None, findings=None):
     if content_class and STRICTNESS.get(content_class, 0) > STRICTNESS.get(best_class, 0):
         best_class, best_source = content_class, "content"
 
+    # Authority rule: third_party or mixed can never be public
+    if authority in ("third_party", "mixed") and best_class == "public":
+        best_class = "personal"
+
+    # Parents rule: inherit strictness from parent cards
+    if parents:
+        parent_classes = [p.get("privacy_class", "unknown") for p in parents]
+        parent_strictest = strictest(*parent_classes)
+        if STRICTNESS.get(parent_strictest, 0) > STRICTNESS.get(best_class, 0):
+            best_class = parent_strictest
+            best_source = "inherited"
+
     return best_class, best_source
+
+
+def _payload_key_path(cfg):
+    return C.private_dir(cfg) / "know" / ".key"
+
+
+def _load_or_create_payload_key(cfg):
+    """Load the HMAC key for payload hashes, or create it on first use.
+    Returns the raw bytes key (32 bytes from hex). Raises KnowError on bad key file."""
+    p = _payload_key_path(cfg)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    # Try exclusive create first
+    try:
+        raw = secrets.token_hex(32)
+        fd = os.open(str(p), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        try:
+            os.write(fd, raw.encode())
+        finally:
+            os.close(fd)
+        return bytes.fromhex(raw)
+    except FileExistsError:
+        pass
+    # Read existing key
+    hex_key = p.read_text(encoding="utf-8").strip()
+    if len(hex_key) != 64 or not all(c in "0123456789abcdef" for c in hex_key):
+        raise KnowError("bad key file")
+    # Ensure restrictive permissions on POSIX
+    if os.name == "posix":
+        try:
+            os.chmod(str(p), 0o600)
+        except OSError:
+            if p.stat().st_mode & 0o077:
+                raise KnowError("key file is readable by others and its permissions can't be fixed")
+    return bytes.fromhex(hex_key)
+
+
+def payload_hash(cfg, text):
+    """Return first 16 hex characters of HMAC-SHA256 of text, keyed per install.
+    Returns None when text is None."""
+    if text is None:
+        return None
+    key = _load_or_create_payload_key(cfg)
+    h = hmac.new(key, text.encode("utf-8"), "sha256")
+    return h.hexdigest()[:16]
 
 
 def route(cfg, privacy_class, local_available):
@@ -455,6 +636,8 @@ def card_markdown(card):
         ("action", "Action"), ("owner", "Owner"), ("rung", "Rung"),
         ("confidence", "Confidence"), ("tokens_in", "Tokens in"), ("tokens_out", "Tokens out"),
         ("cost", "Cost"), ("build_card", "Build card"), ("note", "Note"),
+        ("authority", "Authority"), ("purpose", "Purpose"), ("source", "Source"),
+        ("verification", "Verification"),
     ]
     for key, label in fields:
         val = card.get(key)
@@ -462,18 +645,27 @@ def card_markdown(card):
             if isinstance(val, float):
                 val = "%.2f" % val
             lines.append("| %s | %s |" % (label, str(val)))
-    # held and destinations as special rows
+    # held, destinations, derived_from, payload_hash as special rows
     held = card.get("held")
     if held:
         lines.append("| Held | %s |" % ", ".join("%s: %d" % (k, v) for k, v in sorted(held.items())))
     dests = card.get("destinations")
     if dests:
         lines.append("| Destinations | %s |" % ", ".join(dests))
+    df = card.get("derived_from")
+    if df:
+        lines.append("| Derived from | %s |" % ", ".join(df))
+    ph = card.get("payload_hash")
+    if ph:
+        lines.append("| Payload hash | %s |" % ph)
+    rd = card.get("route_decision")
+    if rd:
+        lines.append("| Route decision | %s |" % str(rd))
     return "\n".join(lines)
 
 
 def day_line(records):
-    """Return one summary line for a day's records, e.g. '3 tasks · personal to local 2, to cloud 0 · public to cloud 4 · held 1 · 1 coverage gap'."""
+    """Return one summary line for a day's records."""
     rcs = [r for r in records if r.get("type") == "routing_card"]
     rxs = [r for r in records if r.get("type") == "receipt"]
 
@@ -515,5 +707,11 @@ def day_line(records):
     gaps = sum(1 for rx in rxs if rx.get("still_needed") or (rx.get("coverage") or {}).get("skipped"))
     if gaps:
         parts.append("%d coverage gap%s" % (gaps, "s" if gaps != 1 else ""))
+
+    # unverified count
+    unverified = sum(1 for r in rcs if r.get("verification") != "verified")
+    unverified += sum(1 for rx in rxs if rx.get("verification") != "verified")
+    if unverified:
+        parts.append("%d unverified" % unverified)
 
     return " · ".join(parts) if parts else "nothing recorded"

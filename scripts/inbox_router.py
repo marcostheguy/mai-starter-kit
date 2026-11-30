@@ -23,7 +23,7 @@ SYSTEM = ("You sort one captured note for a personal knowledge system. Reply wit
           "wiki = something to learn or file; drop = noise. Be honest about low confidence.")
 
 
-def classify(cfg, text, dry):
+def classify(cfg, text, dry, input_name=""):
     m = cfg["models"]
     never = [t.lower() for t in m.get("never_send_terms", []) if t]
     if m["classifier_provider"] == "offline" or dry or any(t in text.lower() for t in never):
@@ -32,7 +32,7 @@ def classify(cfg, text, dry):
             r["confidence"] = 0.0          # a private term: stays local, a person decides
         return cards.normalise(r), "offline"
     try:
-        return cards.normalise(llm.extract_json(llm.chat(cfg, SYSTEM, text[:4000]))), m["classifier_provider"]
+        return cards.normalise(llm.extract_json(llm.chat(cfg, SYSTEM, text[:4000], task="inbox", input_name=input_name, kind="note", purpose="classify"))), m["classifier_provider"]
     except (llm.LLMError, ValueError) as e:
         print("  classifier failed (%s): falling back to rules, flagged for review" % e)
         r = cards.offline_classify(text)
@@ -58,7 +58,7 @@ def main(argv=None):
         cid = cards.make_id(day, f.name + text)
         if cid in known:
             continue
-        r, by = classify(cfg, text, args.dry_run)
+        r, by = classify(cfg, text, args.dry_run, input_name=f.name)
         card = dict(r, id=cid, day=day.isoformat(), source=str(f), classifier=by)
         auto = r["confidence"] >= thr and r["route"] != "drop"
         card["status"] = "routed" if auto else "needs_review"

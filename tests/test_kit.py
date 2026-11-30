@@ -79,7 +79,7 @@ class RouterTests(unittest.TestCase):
             self.assertTrue(r["confidence"] >= 0.1)   # high confidence; the router still holds it (see next)
             (vault / "Inbox" / "a.md").write_text("x")
             orig = inbox_router.classify
-            inbox_router.classify = lambda *a: (r, "test")
+            inbox_router.classify = lambda cfg, text, dry, input_name="": (r, "test")
             try:
                 inbox_router.main(["--config", p])
             finally:

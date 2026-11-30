@@ -56,6 +56,7 @@ DEFAULTS = {
     "build_log": {"repo_roots": []},       # folders that hold your git repos (names and latest commit id only)
     "know": {                              # the know layer: routing cards, build cards, receipts (names and counts, never text)
         "default_class": "personal",
+        "enforce": False,                   # false: cards record what the route table would do (log only); true: chat() follows it: personal goes to the local model or is held, health and never are held
         "classes": {},
         "routes": {"public": "cloud", "personal": "local", "health": "none", "never": "none", "unknown": "local"},
     },

@@ -89,7 +89,7 @@ def sentiment_line(cfg, texts):
         return ""
     try:
         lines = (llm.chat_local(cfg, "Reply with one short line: the overall mood of these messages (calm, rushed, frustrated, excited...) and why.",
-                                "\n".join("- " + t for t in safe)) or "").strip().splitlines()
+                                "\n".join("- " + t for t in safe), task="chat_audit", kind="message", authority="mixed") or "").strip().splitlines()
         return lines[0][:200].replace("|", "/") if lines else ""
     except llm.LLMError as e:
         return "(local model unavailable: %s)" % str(e)[:80]

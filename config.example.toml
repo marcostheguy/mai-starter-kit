@@ -70,6 +70,7 @@ repo_roots = []                     # folders that hold your git repos, e.g. ["~
 
 [know]                              # the know layer: routing cards, build cards, receipts (names and counts, never text)
 default_class = "personal"          # what an input is when nothing says otherwise
+enforce = false                     # false: cards record what the route table would do (log only); true: chat() follows it: personal goes to the local model or is held, health and never are held
 
 [know.classes]                      # folder prefix -> class, e.g. "Journal/" = "personal"
 
