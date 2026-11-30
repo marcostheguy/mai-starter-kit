@@ -2,7 +2,7 @@
 """The know layer's reports: where your data went, and that it was enough.
 Names and counts only, never text.
 
-  know_report.py day [YYYY-MM-DD]       summary line and per-project table
+  know_report.py day [YYYY-MM-DD]       summary line and per-project table (the default)
   know_report.py card ID                 one routing card as a markdown table
   know_report.py project NAME [--days N] [--write]  build cards newest first, with linked routing cards
 """
@@ -199,8 +199,8 @@ def main(argv=None):
     elif args.cmd == "project":
         return cmd_project(cfg, args.name, args.days, getattr(args, "write", False))
     else:
-        p.print_help()
-        return 1
+        # No subcommand: today's summary (read-only, so --dry-run is the same).
+        return cmd_day(cfg, None)
 
 
 if __name__ == "__main__":

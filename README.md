@@ -1,6 +1,34 @@
-# MAI starter kit, v0.4 (experimental)
+# MAI starter kit (overview) · v0.4, experimental
 
 **Just cloned this? Open the folder in the Claude desktop app (Code tab) and type `start kit`.** Claude asks what you want, sets up only those pieces, and walks you through the keys one at a time. Nothing else is needed to begin; the rest of this page is the map.
+
+**Want the one-page version to pass on?** `docs/30-60-100.md`.
+
+## The trade
+Every time you use a very powerful tool, you trade your **privacy**, your **agency** and your **understanding** for its capability. The big AI systems are wrappers around chips: you pay to use those chips, and part of what you pay with is those three things. As capability keeps rising and open-source models catch up, those three will be worth far more than the capability you got for them. And even if open source stops getting better, you still have to decide how much of your privacy, agency and understanding you give up.
+
+This kit is a wrapper you own around those systems. You make that decision task by task, and you can see what you gave.
+
+## What it does
+1. **Any task, the cheapest way.** The cheapest model that can do the job, given the least information it needs, climbing to a stronger model only when it has to, one step at a time. New models are pulled in as they appear.
+2. **As many channels in as you allow.** Typing, voice, messages, apps, your screen, sensors: whatever you choose to let in becomes a continuous feedback loop of useful products, ideas and automations for you.
+3. **It knows what it still needs.** For each task it works out what is missing and asks you for exactly that.
+4. **You KNOW.** That it had the right and relevant information, that it was used only for the task at hand, and where every piece went.
+
+Honestly: at 30% (v0.4) these four are mostly rules and records, not finished features. `docs/TIERS.md` ("Where the 30% stands today") shows what exists.
+
+**A friend's first read**, after an hour's walk-through (2026-11-30), quoted exactly:
+> what youre making: a general use tool for any purpose that contains a workflow that token optimizes anything the user asks it to do with all the available models with the ability to pull in new ones and evolve and adapt, all while working with speech to text interface, that also takes into account all anonymized information about self and habits and behaviours for optimization; this tool having collected all of your data also has the ability to identify what information is needed from you given the task that you give it to eventually provide the best possible output
+>
+> the innovative point: this tech gives the user to KNOW that its given it the correct and relevant information and also to KNOW that its being used for the task at hand
+>
+> bonus tech: all data will be intrinsically more safely used with this wrapper than interacting with the LLMs from the companies (eg claude or google
+>
+> bonus tech 2: the product includes the ability for the user to give it information via hardware/sensory modalities including visual, audio and biometric; with the ability to scrape app data, contacts, chats, beyond what the user just types at it
+
+(The two "bonus" items aren't extras. Safer use is the point of the wrapper (the trade, above), and more channels in is part 2: how it learns what you need.)
+
+**Any piece of this can be rebuilt as needed.** The scripts, the tools, even the folder layout: swap them, rewrite them, replace them. The conceptual framework is what matters: the trade, the four parts above, the four knowledge layers and the know layer below.
 
 ## What you get
 After your first day (about two hours, most of it installing):
@@ -71,8 +99,11 @@ New here? Read `docs/WHY.md` (one page: why it is built this way), then `docs/TU
 
 Every script has `--help` and `--dry-run`. `python3 tools/cleanroom_test.py` (Windows: `py -3 tools\cleanroom_test.py`) proves a fresh copy works. On Windows, read every `python3` in these docs as `py -3`.
 
+## Contribute is the usage policy
+`scripts/contribute.py` is how the group shares the work. After your first week, and then weekly or after any change worth sharing, you run it: it writes a scrubbed report (your three answers, counts and file names, never your notes) and sends nothing until you do. The maintainer runs what you send in a sandbox, tests it, and merges whatever is useful for everyone into the next build. So the group crowdsources the building, and by proxy the token cost: one person's fix is everyone's fix. See `docs/CONTRIBUTE.md`.
+
 ## Map
-`config.example.toml` · `setup.py` · `kitlib/` shared code · `scripts/` · `vault-template/` · `docs/` (INSTALL, TUTORIAL, PLAY-THROUGH, TIERS, CONTRIBUTE, FRONT-DOOR, BUDDIES, WHY) · `tools/` (scrub, cleanroom test) · `tests/`
+`config.example.toml` · `setup.py` · `kitlib/` shared code · `scripts/` · `vault-template/` · `docs/` (30-60-100, INSTALL, TUTORIAL, PLAY-THROUGH, TIERS, CONTRIBUTE, FRONT-DOOR, BUDDIES, WHY) · `tools/` (scrub, cleanroom test) · `tests/`
 
 ## Rules the kit keeps
-Your data stays yours. Keys stay with you. Every send needs your yes. Your words and the AI's are kept apart. Cost is stated before a big run. Nothing you capture is deleted; it moves to a `_processed` or `_dropped` folder.
+Your data stays yours. Keys stay with you. Every send needs your yes. Your words and the AI's are kept apart. Cost is stated before a big run, and a build above a set size asks first (Tutorial section 9). Nothing you capture is deleted; it moves to a `_processed` or `_dropped` folder.

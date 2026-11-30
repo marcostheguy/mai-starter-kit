@@ -42,7 +42,7 @@ Do the legwork; leave these to me or hand me the draft:
 4. Dates are absolute (2026-12-01), never "yesterday".
 5. Lowercase note titles unless an acronym; link each person, idea or project with wikilinks (double square brackets) on first mention.
 6. **No health-care records, nobody else's private data, no keys or passwords** in this vault. If you see one, stop and tell me.
-7. Say what a big job costs in usage before you start it, and wait for my yes. At 80% of my plan window, only small answers.
+7. **Build-ask threshold (my numbers).** Build without asking only if all hold: under ~100k tokens and $0.50; new files or a sandbox only; nothing installed, downloaded, sent, pushed or published; easy to undo. Else ask in one line (what, cost, what it delays): bigger jobs, over 3 helpers, installs, changes to a schedule, setting or this file, my own notes, sends. At 80% of my plan window, only small answers.
 8. Before touching 10 or more files, back up first (`python3 scripts/backup.py`; on Windows `py -3 scripts\backup.py`).
 9. Nothing is sent to anyone without my typed yes.
 10. **Cheap first, one try, then climb.** When you review something, or fix something that failed a check, make one try on the cheapest model that can do it. A fix that fails its check goes to the next model up. Never a second cheap try, never the same model twice. Say which model you used.

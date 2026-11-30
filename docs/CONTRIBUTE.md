@@ -2,6 +2,14 @@
 
 The kit improves from what the people using it find. `scripts/contribute.py` makes that easy and safe. It sends **nothing** by itself.
 
+## Why this exists: the usage policy
+Using the kit comes with one ask: send back what you learn. Every person who uses it finds fixes and better ways of doing things, and each of those costs time and tokens to find. `contribute.py` turns them into a scrubbed report. The maintainer runs what you send in a sandbox (a copy of the kit, never anyone's real vault), tests it, and merges whatever is useful for everyone into the next build. So the group **crowdsources the building**, and by proxy **the token cost**: a fix one person paid for is paid for once, for everyone. In the 60% tier, contributing earnestly is also how you skip paying for the hardware (`TIERS.md`).
+
+## When to run it
+- **After your first week**, even if you changed nothing: what confused you is the most useful part.
+- **Then once a week**, or **after any change worth sharing**: a prompt that works better, a script you fixed, a module you added, a step in the docs that was wrong.
+- It takes about 5 minutes, and nothing leaves your computer until you send the file or type yes to a pull request.
+
 ## What the report holds
 The report is a **distillation of your own logs**, not a dump of your work: usage totals, build log entries and chat audit counts, scrubbed, plus your notes. **"Your notes" means exactly three answers that you type:** what you changed, what confused you, and what worked. Nothing else is read from you or your chats.
 - Your three answers (what you changed, what confused you, what worked), in your words.

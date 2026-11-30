@@ -7,7 +7,9 @@ Read this once, then do the guided first day in `PLAY-THROUGH.md`. About 15 minu
 ## 1. What you are building
 A folder of notes (an Obsidian **vault**) that an AI assistant (Claude, in the desktop app) helps you keep. You write and decide. The assistant sorts, summarizes, links and keeps the books. It follows one rulebook, `CLAUDE.md`, in the vault. It reads it at the start of every chat, so you never re-explain yourself.
 
-The ideas behind this design are on one page in `WHY.md`; read it first if you like to know why before how.
+The ideas behind this design are on one page in `WHY.md`; read it first if you like to know why before how. The one-page version to pass on is `30-60-100.md`.
+
+**Yes or no, piece by piece.** You never take the whole kit at once. `start kit` shows a checklist and sets up only the pieces you tick; `setup.py` asks about each optional module and leaves the rest off. The review page takes `ok` or `drop` for each item, one at a time. Schedules are turned on one at a time (section 3c). Nothing is on until you say yes, and you can turn any piece off later in `config.toml` (`[modules]`).
 
 **The grounding architecture** (README; WHY ideas 1, 8 and 10). Two things hold the system up:
 - **four knowledge layers**: a search database, a graph memory, a code map and the wiki. Each answers a different kind of question; you need one of each, and the tool is your choice. This tier gives you the wiki and local search; the 60% adds and wires the other two.
@@ -166,6 +168,9 @@ Your rulebook says the same in plain language (`CLAUDE.md`, "Judgment calls"). I
 
 ## 9. Cost and limits
 Big jobs cost usage on your Claude plan. The rulebook tells the assistant to say what a big job will cost before it starts and wait for your yes. Cloud sorting costs a small amount per card on your own key. Look at a model's price before you pick it.
+**When the assistant builds without asking (the build-ask threshold).** Asking before every small thing wastes your time; never asking wastes your money and your trust. So there's a line, written in your rulebook (`CLAUDE.md`, rule 7). The numbers are a starting point: change them to suit you.
+- **It builds without asking** only when all of these are true: the job is small (under about 100,000 tokens of your Claude plan, and under $0.50 on any paid key); it only makes new files or works in its own sandbox; it installs and downloads nothing; it sends, pushes and publishes nothing; and it's easy to undo.
+- **It asks first, in one line** (what it will do, what it costs, what it delays) when any of these is true: the job is bigger than that; it needs more than 3 helpers; it installs or downloads anything; it changes a schedule, a routine, a setting or the rulebook; it touches your own notes; or it sends, pushes or publishes anything.
 **The escalation rule:** a review gets one try on the cheap model. A fix gets one try on the cheap model. If a fix fails its check, it goes to the next model up; it never gets a second cheap try, because a second try on the same model mostly repeats the first mistake and spends usage. The rulebook says this too (`CLAUDE.md`, rule 10). The kit has no model-run review or fix step of its own (its review page is yours, a human one), so today this rule governs the assistant's work in chat.
 **Your usage log:** every model call the kit's scripts make adds one line to `<vault>-private/usage/log.jsonl`.
 - **What it captures:** the time, the provider, the model, the tier (cheap or a step up), tokens in and tokens out, the cost when the provider reports it (OpenRouter does; Anthropic does not, so it says "cost not reported"), a short purpose such as `classify`, and whether the call worked (`ok`). A failed call is logged too.
@@ -185,8 +190,10 @@ Most people think they have a token problem. Usually it's the other way round: n
 
 What stays yours, always: nothing trades, pays or sends on its own; the assistant drafts and you do it. Client data and anything your firm treats as confidential never goes in the vault: follow your firm's rules, and the privacy gate blocks what it recognises. None of this is investment advice: the rules are yours, and the system only checks and reports.
 
-## 10. Helping improve the kit (about 5 minutes, optional)
-`contribute.py` is run by you, by hand; nothing runs it for you and nothing sends it. Run `python3 scripts/contribute.py` (Windows: `py -3 scripts\contribute.py`) after a week. It asks three questions (what you changed, what confused you, what worked), adds counts only, scrubs your name, paths, emails, phone numbers and the names in your People folder, refuses if anything health-related is left, and shows you the report. It writes a file; nothing leaves your computer until you send that file or open a pull request. See `CONTRIBUTE.md`.
+## 10. Helping improve the kit: contribute is the usage policy (about 5 minutes)
+**What it is.** Everyone who uses the kit finds fixes and better ways of doing things. `contribute.py` is how those come back, so the whole group builds the kit together instead of each person paying (in time and tokens) to solve the same problem alone. You send a scrubbed report; the maintainer runs it in a sandbox, tests it, and merges whatever is useful for everyone into the next build. That way the group crowdsources the building, and by proxy the token cost: what you spent on a fix is spent once, for everyone.
+**When to run it.** After your first week. Then once a week, or after any change worth sharing (a prompt that works better, a script you fixed, something that confused you).
+**How.** You run it by hand; nothing runs it for you and nothing sends it. Run `python3 scripts/contribute.py` (Windows: `py -3 scripts\contribute.py`). It asks three questions (what you changed, what confused you, what worked), adds counts only, scrubs your name, paths, emails, phone numbers and the names in your People folder, refuses if anything health-related is left, and shows you the report. It writes a file; nothing leaves your computer until you send that file or open a pull request. See `CONTRIBUTE.md`.
 
 ## 11. When something looks wrong
 - Run `python3 tools/cleanroom_test.py`: it proves a fresh copy works.
@@ -203,7 +210,7 @@ Run each one as `python3 scripts/<name>.py` (Windows: `py -3 scripts\<name>.py`)
 - **backup** (`backup.py`): copies your vault to a dated backup folder. Nothing is deleted.
 - **storage check** (`storage_check.py`): shows how much disk the vault and the private folder use, and warns if it is low.
 - **privacy check** (`privacy_check.py some-file.md`): scans a file the way the gate would and lists categories and counts, never the words.
-- **contribute** (`contribute.py`): you run it by hand. Writes a scrubbed report (your three answers, counts, usage totals, changed file names). Nothing is sent until you send the file or use `--pr`.
+- **contribute** (`contribute.py`): the usage policy (section 10); you run it by hand, after your first week and then weekly. Writes a scrubbed report (your three answers, counts, usage totals, changed file names). Nothing is sent until you send the file or use `--pr`.
 - **schedules** (`schedules.py status|hint NAME|list`): shows every piece that can run on a schedule, when it last ran, and which are late; `hint` prints the exact timer setup. See 3c.
 - **build log** (`build_log.py`): a running record of what you change in and around the kit (names and dates, never contents). It checks by itself every time a kit script runs. Add a reason with `build_log.py why "..."`.
 - **know report** (`know_report.py day|card ID|project NAME`): the know layer's records (experimental): where each model call's data went, by name and count, never the text. See 7b.

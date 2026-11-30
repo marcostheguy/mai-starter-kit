@@ -1,6 +1,8 @@
 # The three tiers: 30 / 60 / 100
 
-Draft, 2026-11-24, revised 2026-11-30. These are maturity estimates, not measurements: there is no finished 100%.
+Draft, 2026-11-24, revised 2026-11-30. These are maturity estimates, not measurements: there is no finished 100%. **The one-page version to pass on is `30-60-100.md`; this page is the detailed manual.**
+
+**Where it starts: the trade** (README; WHY, "The root idea"). Every powerful tool trades your privacy, your agency and your understanding for capability. Each tier gives you more capability while you keep deciding, task by task, how much of those three you give, and seeing what you gave.
 
 **What this is, in one line** (a friend's read after his first walk-through, 2026-11-30; the maintainer calls it the easiest way to explain the whole thing): one tool for any task, which uses the cheapest model that can do it, works out what it still needs from you, and lets you **know** where your data went and that it was enough.
 
@@ -74,10 +76,14 @@ Caveats: this works best on a **Mac Mini** (or another computer that stays on an
 
 You can bring your own tool for any layer. What the 60% guarantees is that all four are there and that your assistant knows which one to ask.
 
+**Orchestration, wired in.** At 30% "cheapest first" is a rule the assistant follows (WHY 5). At 60% it's how every job runs: the cheapest model that can do it gets it, with the least information it needs; if it can't, the next model up gets it, then the next, one step at a time. Your local search is always step zero, and new models join the ladder as they appear. Each step is on the task's receipt.
+
 **The input layer** captures everything and processes your history, then connects it:
 - Your old documents and journals, brought in and processed.
 - Your messages, read in one place and connected to the people in your notes. Every send waits for your yes.
 - Your timeline, connected to all of it.
+
+**Timeline reconstruction, and looking ahead.** The 30% has a daily and a weekly routine. At 60% those build into a ladder of reviews: the day before and the day after, the week before and the week after, then the month, the quarter and the year before and after. Each review is written from the ones below it, so step by step your whole timeline is reconstructed, and each forward look plans the next stretch against it. The maintainer's covers about 15 years.
 
 **The output layer** is the suite of tools built on top:
 - **The advanced package:** the **reel reader** (`scripts/reel_reader.py`, reads a public video without watching it; needs yt-dlp, ffmpeg and a Groq key). The code file ships in the repository today, but it is a 60% feature: treat it as part of this tier, not the starter kit. The package also carries the four guide documents (TUTORIAL, PLAY-THROUGH, INSTALL, this page) and a walk-through of the advanced setup.
@@ -97,10 +103,17 @@ In the maintainer's words (2026-11-30): you go into your own AI bubble, with a c
 
 **Obstacles: the hard problems, none of them solved yet** (2026-11-30)
 1. **Money.** Renting servers by itself means spending money by itself. Current answer: it spends only inside a budget you set, and anything over that waits for your yes.
-2. **Other people.** Total capture records everyone around you, not just you. Current answer: their words and data pass the same gate as yours, and some places (a clinic, a friend who didn't agree) are never captured.
+2. **Other people.** Total capture records everyone around you, not just you. Current answer: their words and data pass the same gate as yours, and some places (a workplace with confidential records, a friend who didn't agree) are never captured.
 3. **Attention.** A system that processes everything should take less of your attention, not more. Current answer: the conveyor runs without you, and one switch turns capture off; you always know when it is on.
 4. **Completeness can't be proven, only shown.** The honest version is coverage: what it searched, found, used and skipped, and why. A receipt is only as honest as what writes it, so it comes from the logs, never from a model describing itself.
 5. **The build machine is everyone's supply chain.** One bad contribution could reach every member. The answer: tests, a second model family reviewing every build, the maintainer's machine running each build before anyone else, and signed releases.
 6. **Regulated data.** Health and biometric data, especially in therapy, fall under health-privacy law. That work stays outside the kit until it is handled properly.
 
 Beyond that there is no end point: a world you can walk through instead of a list of files, assistants that answer live, and whatever the group builds next.
+
+## When (planned)
+- **30%:** v0.4, with the know layer (experimental), in the first week of December 2026.
+- **60%:** the paperwork to join from 2026-12-06; the first 60% builds after the maintainer is back from travel, in January 2027.
+- **100%:** no date. The six obstacles above come first.
+
+Any piece of any tier can be rebuilt as needed. The conceptual framework is what matters.

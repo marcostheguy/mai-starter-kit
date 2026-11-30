@@ -106,7 +106,7 @@ class GatewayCardTests(unittest.TestCase):
                 "usage": {},
             }
             with self.assertRaises(llm.Blocked):
-                llm.chat(self.cfg, "System", "patient with diagnosis in this text", purpose="test")
+                llm.chat(self.cfg, "System", "prescription with diagnosis in this text", purpose="test")
         records, _ = know.read_day(self.cfg, datetime.date.today())
         card = [r for r in records if r.get("type") == "routing_card"][0]
         self.assertIsNone(card.get("payload_hash"))
@@ -125,9 +125,9 @@ class GateBlockedTests(unittest.TestCase):
         os.environ.pop("TEST_API_KEY", None)
 
     def test_health_word_triggers_hold_card(self):
-        """A prompt containing 'patient' is blocked; card shows held counts."""
+        """A prompt containing 'prescription' is blocked; card shows held counts."""
         with self.assertRaises(llm.Blocked):
-            llm.chat(self.cfg, "System", "The patient needs care", purpose="test")
+            llm.chat(self.cfg, "System", "The prescription needs care", purpose="test")
 
         records, _ = know.read_day(self.cfg, datetime.date.today())
         card = [r for r in records if r.get("type") == "routing_card"][0]
@@ -139,7 +139,7 @@ class GateBlockedTests(unittest.TestCase):
     def test_blocked_card_has_no_tokens(self):
         """A blocked call's card has no token counts."""
         with self.assertRaises(llm.Blocked):
-            llm.chat(self.cfg, "System", "patient record", purpose="test")
+            llm.chat(self.cfg, "System", "prescription record", purpose="test")
 
         records, _ = know.read_day(self.cfg, datetime.date.today())
         card = [r for r in records if r.get("type") == "routing_card"][0]
@@ -149,7 +149,7 @@ class GateBlockedTests(unittest.TestCase):
     def test_blocked_still_raises(self):
         """The Blocked exception still propagates after writing the card."""
         with self.assertRaises(llm.Blocked):
-            llm.chat(self.cfg, "System", "patient with diagnosis", purpose="test")
+            llm.chat(self.cfg, "System", "prescription with diagnosis", purpose="test")
 
 
 class FailedCallTests(unittest.TestCase):
@@ -276,7 +276,7 @@ class EnforceModeTests(unittest.TestCase):
         """Health is always held, enforce=true or not."""
         self.cfg["know"]["enforce"] = True
         with self.assertRaises(llm.Blocked):
-            llm.chat(self.cfg, "System", "patient records", purpose="test")
+            llm.chat(self.cfg, "System", "prescription records", purpose="test")
 
         records, _ = know.read_day(self.cfg, datetime.date.today())
         card = [r for r in records if r.get("type") == "routing_card"][0]
@@ -300,7 +300,7 @@ class FreeTextScanTests(unittest.TestCase):
             cfg = self._cfg(t)
             bc = know.build_card(
                 project="test", step="added feature",
-                why="the patient record system needed fixing",
+                why="the prescription record system needed fixing",
             )
             rid = know.write(cfg, bc)
             records, _ = know.read_day(cfg, datetime.date.today())
@@ -314,7 +314,7 @@ class FreeTextScanTests(unittest.TestCase):
             cfg = self._cfg(t)
             rx = know.receipt(
                 task="check inbox",
-                still_needed=["get the patient diagnosis file"],
+                still_needed=["get the prescription diagnosis file"],
             )
             rid = know.write(cfg, rx)
             records, _ = know.read_day(cfg, datetime.date.today())
@@ -556,7 +556,7 @@ class RecursiveScanTests(unittest.TestCase):
         """The 'input' field in a routing card is scanned."""
         with tempfile.TemporaryDirectory() as t:
             cfg = self._cfg(t)
-            rc = know.routing_card(task="test", input="patient diagnosis here")
+            rc = know.routing_card(task="test", input="prescription diagnosis here")
             rid = know.write(cfg, rc)
             records, _ = know.read_day(cfg, datetime.date.today())
             rc2 = next(r for r in records if r.get("id") == rid)
@@ -568,7 +568,7 @@ class RecursiveScanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             cfg = self._cfg(t)
             rx = know.receipt(task="test",
-                              coverage={"searched": ["patient file", "normal file"],
+                              coverage={"searched": ["prescription file", "normal file"],
                                         "found": 0, "used": 0, "skipped": []})
             rid = know.write(cfg, rx)
             records, _ = know.read_day(cfg, datetime.date.today())
@@ -580,12 +580,12 @@ class RecursiveScanTests(unittest.TestCase):
         """id, type, time, and record-id fields are not scanned."""
         with tempfile.TemporaryDirectory() as t:
             cfg = self._cfg(t)
-            rc = know.routing_card(task="test", id="rc-patient", derived_from=["rc-health"],
+            rc = know.routing_card(task="test", id="rc-prescription", derived_from=["rc-health"],
                                    build_card="bc-health")
             rid = know.write(cfg, rc)
             records, _ = know.read_day(cfg, datetime.date.today())
             rc2 = next(r for r in records if r.get("id") == rid)
-            self.assertEqual(rc2["id"], "rc-patient")  # not replaced
+            self.assertEqual(rc2["id"], "rc-prescription")  # not replaced
             self.assertEqual(rc2["derived_from"], ["rc-health"])  # not replaced
             self.assertEqual(rc2["build_card"], "bc-health")  # not replaced
 
@@ -712,7 +712,7 @@ class EnforceChatLocalTests(unittest.TestCase):
     def test_chat_local_health_is_held(self):
         """With enforce=true, chat_local() with health text raises Blocked."""
         with self.assertRaises(llm.Blocked) as ctx:
-            llm.chat_local(self.cfg, "System", "patient records", purpose="test")
+            llm.chat_local(self.cfg, "System", "prescription records", purpose="test")
         self.assertIn("route table", str(ctx.exception))
 
         records, _ = know.read_day(self.cfg, datetime.date.today())
@@ -767,13 +767,13 @@ class BuildLogScanTests(unittest.TestCase):
         """A why line with a health word has the detail replaced."""
         with tempfile.TemporaryDirectory() as t:
             cfg = self._cfg(t)
-            buildlog.why(cfg, "added a patient diagnosis feature", project="test")
+            buildlog.why(cfg, "added a prescription diagnosis feature", project="test")
             rows = buildlog.read(cfg, days=1)
             why_rows = [r for r in rows if r.get("kind") == "why"]
             self.assertGreater(len(why_rows), 0)
             detail = why_rows[-1].get("detail", "")
             self.assertIn("[held: health]", detail)
-            self.assertNotIn("patient", detail)
+            self.assertNotIn("prescription", detail)
 
     def test_why_clean_text_unchanged(self):
         """A why line with clean text is unchanged."""
