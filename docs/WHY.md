@@ -21,11 +21,19 @@ Nine ideas sit behind the kit. Each is short here; the tutorial shows where it s
 - a **diagram** of how the project works;
 - a **routing card** for every input step: what came in (by name, never the text), its kind and privacy class, where it went, which model acted, and how sure the assistant was.
 
-Each **build card** (one step of the work log) links to the routing cards of the inputs it used. *(Today: the build log and the diagram rule exist. Cards, receipts and the per-project logs are being built in v0.4.)*
+Each **build card** (one step of the work log) links to the routing cards of the inputs it used. *(Today, v0.4, experimental: every kit model call writes a routing card, and `build_log.py why` writes a build card, both in `<vault>-private/know/`. Receipts and per-project log pages exist in the code (`kitlib/know.py`, `scripts/know_report.py`), but they aren't joined up per task automatically yet. Your own chats with the assistant are outside it until the main-chat hook comes.)*
 
 **9. Plan for both extremes.** The maintainer's view, from a talk with a doctor friend who spends hours a day on work that is still done by hand: *"The odds of anything AI related making money are almost 0%. The odds that AI is about to start flatlining the economy in its current form and work in its current form are almost 100%. To thrive between those two extremes, in my opinion, is acknowledge them and roll them up into your system."* His advice to that friend: learn to build your own tools with the assistant (*"became a vibecode engineer"*), and that *"would maximize your chances of getting out of this."* What it means for the kit:
 - Its first job is the hours of your own work that a system could do.
 - It teaches you to change it yourself, through the build log and `contribute.py`.
 - Its money stays small: the 30% is free, and the 60% fee buys shared hardware. It is not a bet that AI will make anyone rich.
 
-If you change the kit, keep these nine. They are what stops a second brain from turning into a second job.
+**10. Four knowledge layers, one of each.** Different questions need different tools, and no single one answers them all:
+- a **search database** for "find the note that says X" (fast, free, no model);
+- a **graph memory** for "how do these documents connect?" (the maintainer uses Cognee);
+- a **code map** for "how does this code fit together?" (the maintainer uses Graphify);
+- **the wiki** for "what do I think, and what's the story?" (idea 1, Karpathy's LLM Wiki).
+
+Each is cheap at what it's for and expensive or useless at the others. The kit's 30% gives you the wiki and local search; the 60% wires all four together. You can swap in your own tool for any layer, but have something in each. (README, "The grounding architecture".)
+
+If you change the kit, keep these ten. They are what stops a second brain from turning into a second job.

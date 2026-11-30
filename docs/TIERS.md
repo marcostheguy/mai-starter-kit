@@ -9,7 +9,7 @@ Draft, 2026-11-24, revised 2026-11-30. These are maturity estimates, not measure
 - **100% = your own AI bubble:** a continuous conveyor belt that processes everything around you and everything relevant to you, at full bandwidth, behind a polished interface on all your devices.
 
 **The "know" part grows with each tier** (see WHY ideas 6 and 8):
-- At 30%, a receipt for every task the kit runs: what of yours was read (names and counts), what the privacy gate held back, which model saw the rest, and what it cost. *Planned for v0.4; today the privacy log and usage log record the raw parts.*
+- At 30%, a receipt for every task the kit runs: what of yours was read (names and counts), what the privacy gate held back, which model saw the rest, and what it cost. *Experimental in v0.4: every kit model call already writes a routing card; receipts aren't joined per task automatically yet.*
 - At 60%, the same receipt across every harness and lane.
 - At 100%, a live receipt that never stops.
 
@@ -18,7 +18,7 @@ Draft, 2026-11-24, revised 2026-11-30. These are maturity estimates, not measure
 - **The 60% makes them automatic** across every harness, and draws them live.
 - **Why both tiers:** the weekly network merge (60%) is built from the work logs and cards people send. If the free tier didn't write them, there would be nothing good to merge.
 
-## Where the 30% stands today (v0.3.6), honestly
+## Where the 30% stands today (v0.4, experimental), honestly
 None of the nine ideas in the one-line description above is fully built yet. This is what exists:
 
 | The idea | In the kit today | Status |
@@ -29,11 +29,11 @@ None of the nine ideas in the one-line description above is fully built yet. Thi
 | Learns from your own habits | The usage log, the chat audit and the build log collect it; nothing feeds it back yet | partial |
 | Works out what it still needs from you | Not built (closest: the setup interview, the review page) | missing |
 | Shows it had all the relevant data | Not built | missing |
-| Shows where your data went | The privacy log and usage log on every kit call; no receipt per task yet | partial |
+| Shows where your data went | A routing card on every kit model call (v0.4): kind, whose data, where it went, model, tokens, never the text; build cards from the build log; receipts in the code, not joined per task yet | partial, experimental |
 | Safer than the companies' own chat apps | The gate covers the kit's calls, not your own chats with the assistant | partial |
-| All personal data gated; the assistant picks the model | The gate blocks or logs; sorting by kind and sending personal text to a local model is planned | partial |
+| All personal data gated; the assistant picks the model | The gate blocks or logs. Routing by kind is built (v0.4) but log-only by default: each card says what it would have done; `[know] enforce = true` makes personal text go to a local model or wait, and health records go nowhere | partial, experimental |
 
-**Next (v0.4, being built):** the receipt and routing cards, routing by kind of data, the "what I still need from you" step, per-project work logs and the diagram index.
+**v0.4 so far (experimental):** routing cards on every kit model call, build cards, receipts, routing by kind of data (log-only by default), per-project log pages. **Next:** a receipt for your own chats with the assistant (a hook), receipts that read their cards from disk, the "what I still need from you" step, the build diagram index, and one day hub page linking the day's work log, routing index and diagram index.
 
 ## How you get there: 0 → 30 → 60% and up (planned, not built yet)
 A server that installs the maintainer's whole system on your computer, so you end up with exactly the same setup. It walks you through every install step the maintainer has done and checks in with you along the way. With your OK it takes over your screen (computer use) and does the steps itself. The final click, every sign-in and every password stay yours. Then it keeps going as a loop: the maintainer mixes and polishes the best of his products into a new build, it goes onto your machine, you run it and add a little, and what you improve passes back (`contribute.py`). Each round gets better for everyone.
@@ -65,6 +65,14 @@ Caveats: this works best on a **Mac Mini** (or another computer that stays on an
 **The harness of harnesses** is the next step: one place that runs many agent harnesses side by side, one per project or process, each with its own models and agents. It sends each job to the cheapest harness that can do it, and shows every step as it happens so you can stop or reroute it. Not built.
 - **Or run it yourself:** get a server (or any computer that stays on) and merge and run the network's builds there as a personal skill. That helps everyone: one more machine that tries each build.
 - **Contribute earnestly and you don't pay for the hardware.** Real reports and fixes through `contribute.py` count.
+
+**The knowledge stack: the four layers, wired together** (README, "The grounding architecture"; WHY idea 10). Every 60% install has one tool in each layer, set up in the onboarding session:
+- a **search database**: one local index of everything you have, searched first and for free;
+- a **graph memory** for how your documents connect (the maintainer's pick: Cognee);
+- a **code map** for anything you build (the maintainer's pick: Graphify), so build helpers read a one-page map instead of whole files;
+- **the LLM wiki** (Karpathy's pattern), already in the 30%, now fed by the other three.
+
+You can bring your own tool for any layer. What the 60% guarantees is that all four are there and that your assistant knows which one to ask.
 
 **The input layer** captures everything and processes your history, then connects it:
 - Your old documents and journals, brought in and processed.

@@ -9,6 +9,10 @@ A folder of notes (an Obsidian **vault**) that an AI assistant (Claude, in the d
 
 The ideas behind this design are on one page in `WHY.md`; read it first if you like to know why before how.
 
+**The grounding architecture** (README; WHY ideas 1, 8 and 10). Two things hold the system up:
+- **four knowledge layers**: a search database, a graph memory, a code map and the wiki. Each answers a different kind of question; you need one of each, and the tool is your choice. This tier gives you the wiki and local search; the 60% adds and wires the other two.
+- **the know layer**: you can see where your data went and whether it was enough (section 7b). It's experimental in v0.4.
+
 Words you will meet:
 - **Vault**: the folder Obsidian and the assistant both open.
 - **Inbox**: where you drop any capture (a thought, a task, a link). You never sort by hand.
@@ -142,6 +146,16 @@ Before any text goes to a cloud model or a web service, a script calls the gate 
 - Check any file yourself: `python3 scripts/privacy_check.py some-file.md` (Windows: `py -3 scripts\privacy_check.py some-file.md`). In your own scripts: `privacy.gate(cfg, text, "what it is for")` before the text leaves.
 It is a net with holes, not a guarantee. It misses what it was not told about, and it is no substitute for your judgment. The kit still says: no health-care records and nothing about other people's private lives in the vault.
 
+## 7b. The know layer (experimental, v0.4)
+The privacy gate decides what may leave. The know layer records what did. Each record holds names, counts and labels, never your words, and stays in `<vault>-private/know/`, one file per day.
+- **Routing card:** written by the kit's model-call code itself (not by the assistant describing what it did), one per call. It says what kind of input it was, whose data it was (yours, someone else's, mixed), its privacy class, where it went, which model, tokens and cost. Instead of the text, it keeps a scrambled fingerprint made with a key only your computer has.
+- **Build card:** one per step of your build log. `python3 scripts/build_log.py why "what and why" --project NAME` writes the why line and the card together.
+- **Receipt:** one per task, joining its cards. It says **verified**, **partial** or **unknown**, and it never calls itself verified.
+- **See it:** `python3 scripts/know_report.py day` (the day in one line, plus a table by project) · `know_report.py card ID` (one card) · `know_report.py project NAME --write` (that project's log page).
+- **Routing by kind of data** starts in log-only mode (`[know] enforce = false`): nothing changes, and each card shows what the route table would have done. With `enforce = true`, personal text goes to your local model (or waits if you have none), and health records and your never-send words go nowhere.
+- **Experimental:** the fields and commands may change between versions. If something reads wrong, say so through `contribute.py` (section 10).
+- **Not covered yet:** your own chats with the assistant. They aren't made by the kit's scripts; a hook for them is next.
+
 ## 8. Judgment calls: what stays with the model, and why
 The assistant is excellent at legwork and poor at being you. These stay with you (or with the assistant only as a draft you decide on):
 - **Anything in your own voice.** Journal entries, posts, messages sent as you. The point of a second brain is that your words stay yours; a drafted line filed as yours slowly replaces how you think. The assistant drafts in a `[!ai]` block; you edit and file it.
@@ -192,5 +206,6 @@ Run each one as `python3 scripts/<name>.py` (Windows: `py -3 scripts\<name>.py`)
 - **contribute** (`contribute.py`): you run it by hand. Writes a scrubbed report (your three answers, counts, usage totals, changed file names). Nothing is sent until you send the file or use `--pr`.
 - **schedules** (`schedules.py status|hint NAME|list`): shows every piece that can run on a schedule, when it last ran, and which are late; `hint` prints the exact timer setup. See 3c.
 - **build log** (`build_log.py`): a running record of what you change in and around the kit (names and dates, never contents). It checks by itself every time a kit script runs. Add a reason with `build_log.py why "..."`.
+- **know report** (`know_report.py day|card ID|project NAME`): the know layer's records (experimental): where each model call's data went, by name and count, never the text. See 7b.
 - **chat audit** (`chat_audit.py`): counts of your copied chats (per day, asks spotted, how many look routed). Local only; `--model` uses a model on your own computer.
 - **folder snapshot** (`folder_snapshot.py`): a local git history of folders you list under `[snapshot] sources` in `config.toml` (your scripts, a research folder). It copies small text and code files into a separate repo folder and commits when something changed, so you can see what changed and when and go back. It never pushes anywhere, and it is off by default (`snapshot = false`). It is not a backup of your vault; use `backup.py` for that.

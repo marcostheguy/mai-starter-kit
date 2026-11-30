@@ -1,4 +1,4 @@
-# MAI starter kit, v0.3.6
+# MAI starter kit, v0.4 (experimental)
 
 **Just cloned this? Open the folder in the Claude desktop app (Code tab) and type `start kit`.** Claude asks what you want, sets up only those pieces, and walks you through the keys one at a time. Nothing else is needed to begin; the rest of this page is the map.
 
@@ -21,6 +21,25 @@ What it looks like: three captures in, one review page out. This is real output 
 ```
 
 You answer in one line (`ok 1 2; to 3 ledger`) and each item goes where it belongs. "conf" is how sure the sorter is: below 0.70 it waits for you. This run used the free offline sorter, which is unsure on purpose; a cloud model is surer and asks less.
+
+## The grounding architecture
+Two ideas hold the whole system up. Everything else is built on them.
+
+**1. Four knowledge layers, each answering a different kind of question.** None replaces another. Have one of each; which tool you use for each is up to you.
+
+| Layer | The question it answers | What the maintainer uses | In the kit |
+|---|---|---|---|
+| Search database | "Find the note that says X" | a local full-text index on his own computer, searched before any model is called | 30%: the assistant searches your vault on your computer first (WHY 5); 60%: a real index |
+| Graph memory | "How do these documents connect?" | Cognee (documents into a graph plus meaning search) | 60% |
+| Code map | "How does this code fit together, and what breaks if I change X?" | Graphify (code into a one-page map; no model needed) | 60% |
+| The wiki | "What do I think, and what's the story?" | Karpathy's LLM Wiki pattern: the assistant keeps it, you curate it | 30% (the vault template) |
+
+Bring your own tool for any layer (another graph memory, another code mapper, another database) if you prefer it. The point is to have something in each layer. (WHY idea 10.)
+
+**2. The know layer: you know where your data went, and that it was enough.** Every model call the kit makes leaves a **routing card**: what kind of data it was, whose it was, where it went, which model saw it and what it cost. It never stores the words themselves. Every task can have a **receipt** that joins its cards, and every build step a **build card**. (WHY idea 8.)
+- **Experimental (v0.4):** built and tested, but the fields and commands may still change. It ships now because it is the most important part of the system.
+- Try `python3 scripts/know_report.py day` (Tutorial section 7b).
+- Routing by kind of data starts in **log-only** mode: each card shows what the route table *would* have held or moved, and nothing is blocked beyond the privacy gate. Switch it on with `[know] enforce = true` in `config.toml`.
 
 **Already have a vault?** That works too. Setup adds only what is missing and never changes, moves or overwrites your notes: see "Already have a vault?" in `docs/INSTALL.md`.
 
