@@ -503,11 +503,11 @@ def classify(cfg, path=None, findings=None, authority=None, parents=None):
 
     prov_class = None
     if path and classes_cfg:
-        # longest matching prefix wins, matching by path segments
-        norm_path = str(path).replace("\\", "/")
+        # longest matching prefix wins, matching by path segments, case-blind
+        norm_path = str(path).replace("\\", "/").lower()
         best = ""
         for prefix, cls in classes_cfg.items():
-            norm_prefix = prefix.replace("\\", "/").rstrip("/")
+            norm_prefix = prefix.replace("\\", "/").rstrip("/").lower()
             # Match only when path equals prefix or starts with prefix + "/"
             if norm_path == norm_prefix or norm_path.startswith(norm_prefix + "/"):
                 if len(norm_prefix) > len(best):

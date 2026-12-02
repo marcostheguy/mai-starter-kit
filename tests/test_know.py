@@ -301,6 +301,22 @@ class ClassifyTests(unittest.TestCase):
             self.assertEqual(cls, "health")
             self.assertEqual(src, "provenance")
 
+    def test_classify_case_blind(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, _, _ = make_cfg(t)
+            cfg["know"]["classes"] = {"never": "personal"}
+            cls, src = know.classify(cfg, path="NEVER/f.txt")
+            self.assertEqual(cls, "personal")
+            self.assertEqual(src, "provenance")
+
+    def test_classify_case_blind_mixed(self):
+        with tempfile.TemporaryDirectory() as t:
+            cfg, _, _ = make_cfg(t)
+            cfg["know"]["classes"]["Journal/Private"] = "health"
+            cls, src = know.classify(cfg, path="journal/private/note.md")
+            self.assertEqual(cls, "health")
+            self.assertEqual(src, "provenance")
+
 
 class RouteTests(unittest.TestCase):
     def test_personal_with_local_model(self):
