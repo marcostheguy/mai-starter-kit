@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (tonight's polish, 2026-12-02)
+
+- **Tutorial: overview first.** A line at the top: pause the tutorial and read the overview (`README.md`) to see everything the kit does. (a friend's feedback, row `friend-kit-overview-first`.)
+- **Tutorial: honest about the filter.** Section 7 now says tuning the privacy gate takes real time, that it never sees your own chats with Claude, to turn model training off, and to check your provider's own retention page. (Row `friend-kit-privacy-filter-honesty`.)
+
 ## Unreleased (v0.4, blocks 1-2, post-Codex fixes)
 
 12. **Block 2 review fixes (2026-11-30).**
