@@ -2,6 +2,7 @@
 
 ## Unreleased (tonight's polish, 2026-12-02)
 
+- **Routing card and routing index (vault rulebook, rule 14).** When a message has 3 or more asks, the assistant opens its reply with a table (# · what I asked · goes to · status) and, when the work takes more than one step or any helper, the plan under it (each step's agent or model and what it does); it repeats the table at the end with each status updated. The clean-room cap on the rulebook moves from 6,000 to 6,500 characters to fit it.
 - **Tutorial: overview first.** A line at the top: pause the tutorial and read the overview (`README.md`) to see everything the kit does. (a friend's feedback, row `friend-kit-overview-first`.)
 - **Tutorial: honest about the filter.** Section 7 now says tuning the privacy gate takes real time, that it never sees your own chats with Claude, to turn model training off, and to check your provider's own retention page. (Row `friend-kit-privacy-filter-honesty`.)
 

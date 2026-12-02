@@ -493,6 +493,15 @@ class RulebookTests(unittest.TestCase):
         self.assertIn("Never a second cheap try", rb)
         self.assertIn("never gets a second cheap try", (ROOT / "docs" / "TUTORIAL.md").read_text())
 
+    def test_routing_card_rule_in_rulebook(self):
+        rb = (ROOT / "vault-template" / "CLAUDE.md").read_text()
+        self.assertIn("what I asked · goes to · status", rb)
+        self.assertIn("routing index", rb)
+        self.assertIn("End with the table again", rb)
+        self.assertIn("3 or more asks", rb)
+        self.assertIn("each status updated", rb)
+        self.assertIn("the table alone is the answer", rb)
+
 
 class OptionalModuleTests(unittest.TestCase):
     def test_setup_optional_modules_default_off_and_choosable(self):

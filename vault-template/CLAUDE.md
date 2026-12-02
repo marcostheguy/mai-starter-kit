@@ -49,6 +49,7 @@ Do the legwork; leave these to me or hand me the draft:
 11. When I say a rule is wrong, change it here and log it. This file is mine to edit.
 12. **Keep the build log running, every step.** After each change you make to my setup (a script, a setting, a skill, an install, this file, the folder layout), add one line: `python3 scripts/build_log.py why "<what and why>"` (Windows: `py -3 scripts\build_log.py why "..."`). If it added or changed a diagram, name the diagram in that line. At the end of a session, show me the day's entries (`build_log.py show --days 1`).
 13. **All my personal data is gated, and you decide which model sees it.** Personal material goes only to a model on my own computer; public material may go to a cheap cloud model; health records to none. Tell me in one line when you held something back; I can overrule you.
+14. **Routing card and routing index, at the top of the reply.** When my message has 3 or more asks, open with a table: `# · what I asked · goes to · status` (goes to: you, a named helper or model, my task app, my calendar, a ledger, or me). When the work takes more than one step or any helper, put the routing index under it: one line per step, the agent or model it recruits and what that agent does. End with the table again, each status updated; near my plan limit (rule 7) the table alone is the answer. (The know layer's per-call routing cards are separate: receipts the code writes.)
 
 ## My areas
 {{AREAS_LIST}}
