@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (v0.4, the opening)
+
+- **The opening of `start kit` (2026-12-02).** Claude's first reply is only a question ("what do you think this kit does, or what are we doing here?"); after the answer it says "We're about to go Bezos." and carries on. Reading order is now README, TUTORIAL, then WHY and TIERS (the tutorial used to be opened only when a step needed it).
+
 ## Unreleased (v0.4, blocks 1-2, post-Codex fixes)
 
 12. **Block 2 review fixes (2026-11-30).**
