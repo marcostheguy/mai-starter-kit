@@ -1,6 +1,6 @@
 # Tutorial: how the kit works, front to back
 
-Read this once, then do the guided first day in `PLAY-THROUGH.md`. About 15 minutes. (Or open this folder in the Claude desktop app and type `start kit`: Claude walks you through the docs.)
+Read this once, then do the guided first day in `PLAY-THROUGH.md`. About 15 minutes. (Or open this folder in the Claude desktop app and type `start kit`: Claude walks you through the docs, and asks all its setup questions in one message so you can answer them in one go.)
 
 **Want to know everything the kit can do first?** Pause the tutorial and read the overview, `README.md` (about 5 minutes), then come back here.
 

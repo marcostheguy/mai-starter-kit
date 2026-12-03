@@ -2,6 +2,8 @@
 
 ## Unreleased (v0.4, block 3)
 
+0a. **All setup questions in one message (friend-kit row 3).** `start kit` now sends one message with every setup question (system, new or existing vault, the seven `setup.py` questions, the picker) and the friend answers in one reply; Claude writes the answers file and runs `setup.py --answers`, so nothing is asked twice. Run by hand, `setup.py` now prints the full list of questions before it starts asking. 2 new tests.
+
 0. **Refresh merge fixes (2026-12-03).** `know_backfill.py` gained `--dry-run` (reads and counts, writes nothing) so the clean-room test passes; a comment in `know_hook.py` no longer trips the scrub check.
 
 16. **Claude Code hook (`scripts/know_hook.py`).** A universal hook for Claude Code that writes a routing card for every tool call, prompt and session event (7 events: PostToolUse, PostToolUseFailure, UserPromptSubmit, Stop, SubagentStop, SessionStart, SessionEnd). Case-blind class matching; Windows paths, PowerShell and Bash paths treated the same. OFF file turns it off (`touch <private_dir>/know/OFF`). Runs with `python3 -I -S` (stdio only, no dependencies). Never records prompt text, tool content, API keys or URLs; source: `"hook"`.

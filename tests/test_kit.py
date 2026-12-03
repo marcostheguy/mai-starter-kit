@@ -925,3 +925,27 @@ class V035Tests(unittest.TestCase):
 
 def _cfgpath(t):
     return str(pathlib.Path(t) / "config.toml")
+
+
+class OneMessageQuestionsTests(unittest.TestCase):
+    """The start-kit flow asks every setup question in one message; setup.py lists them all first."""
+
+    def test_claude_md_asks_all_setup_questions_in_one_message(self):
+        rb = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("ONE message", rb)
+        self.assertIn("setup.py --answers", rb)
+        sys.path.insert(0, str(ROOT))
+        spec = __import__("importlib.util").util.spec_from_file_location("kit_setup_q", ROOT / "setup.py")
+        mod = __import__("importlib.util").util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        for key, _, _ in mod.QUESTIONS:       # every key setup.py reads is named in the answers-file line
+            self.assertIn("`%s`" % key, rb, key)
+
+    def test_setup_lists_every_question_before_asking(self):
+        with tempfile.TemporaryDirectory() as t:
+            r = subprocess.run([sys.executable, str(ROOT / "setup.py"), "--out", str(pathlib.Path(t) / "c.toml"), "--dry-run"],
+                               input="\n" * 9, capture_output=True, text=True, env=dict(os.environ, MAI_KIT_CONFIG=str(pathlib.Path(t) / "none.toml")))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            head = r.stdout.split("Now one at a time")[0]
+            for n in range(1, 8):
+                self.assertIn("  %d. " % n, head)

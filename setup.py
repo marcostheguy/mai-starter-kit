@@ -198,7 +198,10 @@ def main(argv=None):
     if args.answers:
         a.update(json.loads(pathlib.Path(args.answers).read_text(encoding="utf-8")))
     else:
-        print("Welcome. Five minutes, a few questions. Press Enter to accept the [default].\n")
+        print("Welcome. Five minutes, %d questions. Here they all are, so you can think about them first:" % len(QUESTIONS))
+        for i, (_, q, d) in enumerate(QUESTIONS, 1):
+            print("  %d. %s [%s]" % (i, q, d))
+        print("\nNow one at a time. Press Enter to accept the [default]. (To answer them all in one go, type `start kit` in the Claude app.)\n")
         for k, q, d in QUESTIONS:
             a[k] = ask(q, d)
     bad = [x.strip() for x in str(a["optional"]).split(",") if x.strip().lower() not in OPTIONAL + ("none",)]
