@@ -248,7 +248,7 @@ def _abs_path(p, cwd):
             # UNC or \\?\ prefix
             is_abs = True
         elif os.path.isabs(p):
-            # Forward-slash paths like /Users/...
+            # Forward-slash absolute paths
             is_abs = True
     else:
         is_abs = os.path.isabs(p)

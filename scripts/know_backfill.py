@@ -223,7 +223,7 @@ def _write_day(day_file, new_lines):
     os.replace(str(tmp), str(day_file))
 
 
-def backfill(src_dir, out_dir, know_dir=None, stats=None):
+def backfill(src_dir, out_dir, know_dir=None, stats=None, dry_run=False):
     """Read every Claude Code transcript under src_dir, write backfill cards to
     out_dir. Returns the number of distinct cards this run produced."""
     if know_dir is None:
@@ -250,6 +250,8 @@ def backfill(src_dir, out_dir, know_dir=None, stats=None):
             line = json.dumps(card, ensure_ascii=False)
             by_day.setdefault(day_str, {})[card["id"]] = (card["time"], line)
 
+    if dry_run:
+        return sum(len(v) for v in by_day.values())
     if by_day:
         out.mkdir(parents=True, exist_ok=True)
     for day_str in sorted(by_day):
@@ -273,6 +275,10 @@ def main():
         "--out",
         help="output directory (default: <know-dir>/backfill)"
     )
+    p.add_argument(
+        "--dry-run", action="store_true",
+        help="read and count, write nothing"
+    )
     args = p.parse_args()
 
     know_dir = os.path.expanduser(args.know_dir)
@@ -288,8 +294,8 @@ def main():
         out = default_out
 
     stats = {}
-    count = backfill(args.src, out, know_dir, stats)
-    print("%d cards written to %s (from %d transcripts; skipped: %d bad lines, %d records with no time)"
+    count = backfill(args.src, out, know_dir, stats, dry_run=args.dry_run)
+    print(("dry run, nothing written: " if args.dry_run else "") + "%d cards " + ("found for" if args.dry_run else "written to") + "  %s (from %d transcripts; skipped: %d bad lines, %d records with no time)"
           % (count, out, stats["files"], stats["bad lines"], stats["records with no time"]))
     return 0
 

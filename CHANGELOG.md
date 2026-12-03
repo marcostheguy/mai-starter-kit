@@ -2,6 +2,8 @@
 
 ## Unreleased (v0.4, block 3)
 
+0. **Refresh merge fixes (2026-12-03).** `know_backfill.py` gained `--dry-run` (reads and counts, writes nothing) so the clean-room test passes; a comment in `know_hook.py` no longer trips the scrub check.
+
 16. **Claude Code hook (`scripts/know_hook.py`).** A universal hook for Claude Code that writes a routing card for every tool call, prompt and session event (7 events: PostToolUse, PostToolUseFailure, UserPromptSubmit, Stop, SubagentStop, SessionStart, SessionEnd). Case-blind class matching; Windows paths, PowerShell and Bash paths treated the same. OFF file turns it off (`touch <private_dir>/know/OFF`). Runs with `python3 -I -S` (stdio only, no dependencies). Never records prompt text, tool content, API keys or URLs; source: `"hook"`.
 
 17. **`know_report.py hook` subcommand.** Writes `classes.json` (vault-relative prefixes resolved to absolute) and prints the 7 hook entries as JSON ready for `~/.claude/settings.json`. Never edits settings.json itself. Prints the OFF-file undo line.
