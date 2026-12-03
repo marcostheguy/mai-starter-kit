@@ -479,7 +479,7 @@ class DayPacketTests(unittest.TestCase):
 
     def test_prompts_read_the_packet_first(self):
         for k in ("morning", "night", "sunday"):
-            self.assertIn("day_packet.py %s" % k, (ROOT / "vault-template" / "Prompts" / ("%s.md" % k)).read_text())
+            self.assertIn("day_packet.py\" %s" % k, (ROOT / "vault-template" / "Prompts" / ("%s.md" % k)).read_text())
 
 
 class RulebookTests(unittest.TestCase):
@@ -780,9 +780,6 @@ class V033Tests(unittest.TestCase):
         self.assertIn("None of this is investment advice", tut)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class V035Tests(unittest.TestCase):
     def kit(self, t):
@@ -992,3 +989,75 @@ class TwelveDocsTests(unittest.TestCase):
         self.assertEqual(len(named), 12)
         self.assertEqual(sorted(named), sorted(real))
         self.assertIn("section 12", (ROOT / "CLAUDE.md").read_text(encoding="utf-8"))
+
+
+class KitPathTests(unittest.TestCase):
+    """The vault names the kit folder, so the script lines in its rulebook and prompts run from inside the vault."""
+
+    def build(self, t, vault_name="my vault"):
+        vault = pathlib.Path(t) / vault_name
+        a = pathlib.Path(t) / "a.json"
+        a.write_text(json.dumps({"vault": str(vault), "areas": "A, B", "goals": "x; y"}))
+        out = pathlib.Path(t) / "config.toml"
+        r = subprocess.run([sys.executable, str(ROOT / "setup.py"), "--answers", str(a), "--out", str(out)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return vault, out, a
+
+    def script_line(self, vault, rel, script):
+        import re, shlex
+        text = (vault / rel).read_text(encoding="utf-8")
+        m = re.search(r"python3 (\"[^\"]*%s\"[^`]*)`" % re.escape(script), text)
+        self.assertTrue(m, "no script line for %s in %s" % (script, rel))
+        return shlex.split(m.group(1))
+
+    def test_no_bare_script_lines_in_template(self):
+        import re
+        for p in (ROOT / "vault-template").rglob("*.md"):
+            t = p.read_text(encoding="utf-8")
+            self.assertFalse(re.search(r"python3 scripts|py -3 scripts|`scripts[/\\]", t), "bare scripts/ path in %s" % p)
+
+    def test_vault_names_the_kit_and_a_line_runs_from_inside_it(self):
+        with tempfile.TemporaryDirectory() as t:
+            vault, out, _ = self.build(t)               # the vault path has a space in it
+            self.assertNotIn("{{KIT}}", (vault / "CLAUDE.md").read_text(encoding="utf-8"))
+            self.assertEqual((vault / "kit-path.txt").read_text(encoding="utf-8").strip(), ROOT.as_posix())
+            args = self.script_line(vault, "Prompts/morning.md", "day_packet.py") + ["--dry-run"]
+            env = dict(os.environ, MAI_KIT_CONFIG=str(out))
+            r = subprocess.run([sys.executable] + args, cwd=vault, capture_output=True, text=True, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue(pathlib.Path(args[0]).is_absolute())
+
+    def test_kit_path_with_a_space_is_quoted(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("kit_setup_kp", ROOT / "setup.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.ROOT = pathlib.Path("D:/Some Folder/the kit")
+        text = mod.fill('py -3 "{{KIT}}/scripts/crm.py" list', {"name": "n", "timezone": "UTC", "areas": "A", "goals": "g"})
+        self.assertEqual(text, 'py -3 "D:/Some Folder/the kit/scripts/crm.py" list')
+
+    def test_rerun_updates_the_path_and_leaves_friend_notes(self):
+        with tempfile.TemporaryDirectory() as t:
+            vault, out, a = self.build(t)
+            new = ROOT.as_posix()
+            old = "/old/place/kit"                      # pretend the kit moved
+            for rel in ("CLAUDE.md", "Prompts/night.md", "People/README.md"):
+                f = vault / rel
+                f.write_text(f.read_text(encoding="utf-8").replace(new, old), encoding="utf-8")
+            (vault / "kit-path.txt").write_text(old + "\n", encoding="utf-8")
+            mine = vault / "Daily" / "mine.md"
+            mine.write_text("my own note mentions %s on purpose\n" % old, encoding="utf-8")
+            r = subprocess.run([sys.executable, str(ROOT / "setup.py"), "--answers", str(a), "--out", str(out)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            for rel in ("CLAUDE.md", "Prompts/night.md", "People/README.md"):
+                t2 = (vault / rel).read_text(encoding="utf-8")
+                self.assertIn(new, t2)
+                self.assertNotIn(old, t2)
+            self.assertEqual((vault / "kit-path.txt").read_text(encoding="utf-8").strip(), new)
+            self.assertIn(old, mine.read_text(encoding="utf-8"))
+            r = subprocess.run([sys.executable, str(ROOT / "setup.py"), "--answers", str(a), "--out", str(out)], capture_output=True, text=True)
+            self.assertNotIn("kit moved", r.stdout)     # same path again: nothing to do
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,7 +2,7 @@
 
 The brief opens your day. Run it in this order. Keep each section to a few lines, and leave out any section that has nothing in it.
 
-0. **Read the packet first.** Run `python3 scripts/day_packet.py morning` (Windows: `py -3`) and read the file it prints. It already holds yesterday's and today's daily notes, `NOW.md`, the open ledger rows, the Inbox file names, people due and cards waiting. Open any other file only when the packet is not enough. If the script cannot run, say so, then read those files yourself.
+0. **Read the packet first.** Run `python3 "{{KIT}}/scripts/day_packet.py" morning` (Windows: `py -3`) and read the file it prints. It already holds yesterday's and today's daily notes, `NOW.md`, the open ledger rows, the Inbox file names, people due and cards waiting. Open any other file only when the packet is not enough. If the script cannot run, say so, then read those files yourself.
 1. **Clock and date.** Pull today's calendar and today's tasks fresh (tell me if a connector is missing instead of guessing). If today's brief already exists, refresh it instead of rewriting it: strike what has passed, flag what moved.
 
 **The brief, in this order:**

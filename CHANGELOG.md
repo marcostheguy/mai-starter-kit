@@ -2,6 +2,8 @@
 
 ## Unreleased (v0.4, block 3)
 
+0d. **The vault knows where the kit is (2026-12-03).** `setup.py` fills a `{{KIT}}` blank with the kit's absolute path (forward slashes, quoted in every line, so a path with spaces works on Windows too) in the vault rulebook and the four prompts, and records it in `kit-path.txt`. Before, every `python3 scripts/...` line failed from inside the vault ("No such file or directory"), so routines fell back to hand reads and the build-log rule could not run. Re-running setup after the kit moves swaps the old path for the new one in the kit's own files only, never in your notes. The clean-room cap on the rulebook is now 7,500 characters (the path adds to it). The test script now runs its last tests too (`tests/test_kit.py` had a stray `unittest.main()` in the middle). 5 new tests plus a clean-room check that runs three of those lines with the vault as working folder.
+
 0c. **The 12 documents, briefly (friend-kit row 7).** New `docs/TUTORIAL.md` section 12: one or two sentences for each of the 12 documents (README, CLAUDE, CHANGELOG and the nine in `docs/`; the count is real). `start kit` walks it right after the tutorial. 1 new test checks the list against the files.
 
 0b. **More detail on each yes/no choice (friend-kit row 9).** New `docs/TUTORIAL.md` section 1b: for each of the ten picker pieces, what it does, one example, and its switch, written from what the scripts do (for example: the offline sorter marks every card unsure, so each waits for your `ok`; the `people` answer in `setup.py` is a switch with nothing behind it yet). `start kit` points to it. 2 new tests check every script and switch it names exists.

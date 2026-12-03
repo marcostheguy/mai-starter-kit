@@ -123,11 +123,44 @@ def render_config(a):
     return base
 
 
+KIT_PATH_FILE = "kit-path.txt"    # in the vault: where the kit was when setup last ran (kit-owned; lets a re-run update the path)
+KIT_FILES = ("CLAUDE.md", "CLAUDE.kit.md", "People/README.md", "Prompts/morning.md", "Prompts/night.md",
+             "Prompts/sunday.md", "Prompts/intake.md")    # the only vault files that carry the kit path
+
+
+def kit_path():
+    """The kit folder as an absolute path with forward slashes: Python on Windows accepts them, and it avoids backslash escapes."""
+    return ROOT.as_posix()
+
+
+def refresh_kit_path(vault, dry):
+    """Re-run on an existing vault: if the kit moved, swap the old path for the new one in the kit's own files only
+    (never in the friend's notes). Returns the number of files changed."""
+    rec = vault / KIT_PATH_FILE
+    new = kit_path()
+    old = rec.read_text(encoding="utf-8").strip() if rec.exists() else ""
+    changed = 0
+    if old and old != new:
+        for rel in KIT_FILES:
+            f = vault / rel
+            if not f.is_file():
+                continue
+            t = f.read_text(encoding="utf-8")
+            if old in t:
+                changed += 1
+                if not dry:
+                    f.write_text(t.replace(old, new), encoding="utf-8")
+        print("kit moved: updated its path in %d vault file(s) (%s -> %s)" % (changed, old, new))
+    if not dry and old != new:
+        rec.write_text(new + "\n", encoding="utf-8")
+    return changed
+
+
 def fill(text, a):
     areas = [x.strip() for x in a["areas"].split(",") if x.strip()]
     goals = [x.strip() for x in a["goals"].split(";") if x.strip()]
     rep = {
-        "{{NAME}}": a["name"], "{{TIMEZONE}}": a["timezone"],
+        "{{KIT}}": kit_path(), "{{NAME}}": a["name"], "{{TIMEZONE}}": a["timezone"],
         "{{AREAS_LIST}}": "\n".join("- %s" % x for x in areas),
         "{{AREAS_TABLE}}": "\n".join("| %s | WARM | |" % x for x in areas),
         "{{GOALS_LIST}}": "\n".join("%d. %s" % (i, g) for i, g in enumerate(goals, 1)),
@@ -177,6 +210,7 @@ def build_vault(a, dry):
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(AREA_LEDGER.format(area=name), encoding="utf-8")
+    refresh_kit_path(vault, dry)
     for d in ("Inbox/_processed", "Inbox/_dropped", "Review", "Routed"):
         if not dry:
             (vault / d).mkdir(parents=True, exist_ok=True)

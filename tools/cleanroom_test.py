@@ -7,6 +7,8 @@ Use: cleanroom_test.py [--keep]     Exit 0 = all passed.
 import json
 import os
 import pathlib
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -49,13 +51,23 @@ def main():
             check((vault / f).exists(), "vault has " + f)
         rule = (vault / "CLAUDE.md").read_text(encoding="utf-8") if (vault / "CLAUDE.md").exists() else ""
         check("{{" not in rule, "rulebook has no unfilled blanks")
-        check(len(rule) <= 6500, "rulebook <= 6500 chars (%d)" % len(rule))
+        check(len(rule) <= 7500, "rulebook <= 7500 chars (%d)" % len(rule))
         left = [str(p.relative_to(vault)) for p in vault.rglob("*.md") if "{{" in p.read_text(encoding="utf-8") and p.parent.name != "Templates"]
         check(not left, "no unfilled blanks in vault %s" % left)
         broken = links.check(vault)
         check(not broken, "no broken wikilinks %s" % broken[:5])
         r2 = run(["setup.py", "--answers", str(answers)], kit, env)
         check(r2.returncode == 0 and "left alone" in r2.stdout, "re-running setup leaves existing files alone")
+        # The kit path: the vault names the kit, so a script line from its rulebook and prompts runs with cwd = the vault.
+        check((vault / "kit-path.txt").read_text(encoding="utf-8").strip() == kit.resolve().as_posix(), "vault records the kit path")
+        for rel, name in (("Prompts/morning.md", "day_packet.py"), ("CLAUDE.md", "backup.py"), ("CLAUDE.md", "build_log.py")):
+            m = re.search(r"python3 (\"[^\"]*%s\"[^`]*)`" % re.escape(name), (vault / rel).read_text(encoding="utf-8"))
+            check(bool(m), "%s has a quoted kit-path line for %s" % (rel, name))
+            if m:
+                parts = shlex.split(m.group(1))
+                parts = [parts[0], "--help"] if name == "build_log.py" else parts + ["--dry-run"]
+                rr = run(parts, vault, env)
+                check(rr.returncode == 0, "%s line runs from inside the vault (%s)" % (name, (rr.stderr or rr.stdout).strip()[:100]))
         scripts = sorted((kit / "scripts").glob("*.py"))
         for s in scripts:
             h = run([str(s), "--help"], kit, env)
