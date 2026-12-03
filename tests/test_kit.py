@@ -977,3 +977,18 @@ class ChoiceDetailTests(unittest.TestCase):
         self.assertGreaterEqual(s.count("*Example:*"), 10)      # four starters + six optional pieces
         rb = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
         self.assertIn("docs/TUTORIAL.md` section 1b", rb)
+
+
+class TwelveDocsTests(unittest.TestCase):
+    """TUTORIAL section 12 names every document the repository really holds, and nothing else."""
+
+    def test_section_matches_the_files(self):
+        import re
+        t = (ROOT / "docs" / "TUTORIAL.md").read_text(encoding="utf-8")
+        a = t.index("## 12. The 12 documents")
+        s = t[a:t.index("## Legend", a)]
+        named = re.findall(r"^\d+\. \*\*`([^`]+)`", s, re.M)
+        real = ["README.md", "CLAUDE.md", "CHANGELOG.md"] + ["docs/" + p.name for p in sorted((ROOT / "docs").glob("*.md"))]
+        self.assertEqual(len(named), 12)
+        self.assertEqual(sorted(named), sorted(real))
+        self.assertIn("section 12", (ROOT / "CLAUDE.md").read_text(encoding="utf-8"))

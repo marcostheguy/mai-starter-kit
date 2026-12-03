@@ -227,6 +227,21 @@ What stays yours, always: nothing trades, pays or sends on its own; the assistan
 - `config problem` or `module is off`: see `INSTALL.md`, Troubleshooting.
 - Anything unclear in this tutorial is a bug in the tutorial: say so in your report.
 
+## 12. The 12 documents, in a sentence or two each
+The kit has twelve documents: three at the top of the folder and nine in `docs/`. (`config.example.toml` and `setup.py` are settings and a script, not documents.) Read in this order if you read them all.
+1. **`README.md`**: the overview. What the kit is, the trade it is built on, what it does, how to start, and a map of the folder.
+2. **`CLAUDE.md`** (top of the folder): the instructions Claude follows when you type `start kit`: what to ask, in what order, and the rules it keeps. Your own vault gets a different rulebook of the same name, written by `setup.py`.
+3. **`CHANGELOG.md`**: what changed in each version, newest first.
+4. **`docs/WHY.md`**: the one root idea and ten ideas behind the design, one short paragraph each.
+5. **`docs/TUTORIAL.md`**: this page. How the kit works, front to back.
+6. **`docs/30-60-100.md`**: the one-page version to pass on: what the free 30% gives you, what the 60% and 100% are meant to add.
+7. **`docs/TIERS.md`**: the detailed manual for the three tiers, and what exists today against what is only planned.
+8. **`docs/INSTALL.md`**: step-by-step install for Mac or Windows, the phone, and where to keep keys.
+9. **`docs/PLAY-THROUGH.md`**: your first day, one step at a time, with what you should see at each step.
+10. **`docs/FRONT-DOOR.md`**: why there is one way in: the Claude desktop app opened on your vault, and the word `start`.
+11. **`docs/CONTRIBUTE.md`**: how `contribute.py` writes a scrubbed report of what you found, and sends nothing until you do.
+12. **`docs/BUDDIES.md`**: a small table for pairing up friends to install together.
+
 ## Legend: what each command does
 Run each one as `python3 scripts/<name>.py` (Windows: `py -3 scripts\<name>.py`). Every script also takes `--help` and `--dry-run`.
 - **inbox** (`inbox_router.py`): turns each capture in `Inbox/` into a card (what it is, where it goes, confidence). Sure ones are routed; unsure ones wait for review. Or just type `inbox` in the chat.
