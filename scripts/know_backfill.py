@@ -295,8 +295,10 @@ def main():
 
     stats = {}
     count = backfill(args.src, out, know_dir, stats, dry_run=args.dry_run)
-    print(("dry run, nothing written: " if args.dry_run else "") + "%d cards " + ("found for" if args.dry_run else "written to") + "  %s (from %d transcripts; skipped: %d bad lines, %d records with no time)"
-          % (count, out, stats["files"], stats["bad lines"], stats["records with no time"]))
+    verb = "found for" if args.dry_run else "written to"
+    prefix = "dry run, nothing written: " if args.dry_run else ""
+    print("%s%d cards %s %s (from %d transcripts; skipped: %d bad lines, %d records with no time)"
+          % (prefix, count, verb, out, stats["files"], stats["bad lines"], stats["records with no time"]))
     return 0
 
 
