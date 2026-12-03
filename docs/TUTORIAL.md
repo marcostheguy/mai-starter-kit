@@ -27,6 +27,25 @@ Words you will meet:
 - **Wiki**: notes the assistant writes and keeps (summaries, concepts, people and things), with an Index and a Log.
 - **Private folder** (`<vault>-private`): next to the vault, not in it: cards, chat copies, logs. Never synced.
 
+## 1b. The choices, in detail
+Each piece below says what it does, gives one example, and names its switch in `config.toml` (`[modules]`). Everything checked against the scripts. You can say no now and yes later.
+
+**The four to start with**
+- **Inbox sorter + review page** (`inbox_router.py`, `review.py`; switches `router`, `review`). Every file you drop in `Inbox/` becomes a card: what it is, where it should go (ledger, todoist, calendar, wiki or drop), how sure the kit is. A sure card is filed in a local file (`LEDGER.md` or `Routed/`); an unsure one waits on one numbered page in `Review/`. Nothing is sent anywhere. With the free offline sorter (simple word rules) every card is marked unsure, so each one waits for your `ok`; the cloud sorter below is surer, so more are filed on their own. *Example:* you drop a note "renew passport before March". The offline rules propose a to-do. It appears on the review page, you answer `ok 1`, and it is written to a local to-do queue file that your assistant acts on after your yes. A note you do not want, you answer `drop 2`. Nothing is deleted: dropped notes move to `Inbox/_dropped`.
+- **Morning, night and Sunday routines** (prompts in `Prompts/`; no switch, you just type the word). The assistant reads one small file the kit builds (`day_packet.py`: your daily note, NOW, open ledger rows, who is due, cards waiting) instead of opening many notes. *Example:* you type `start` at 8am and get a plan for the day in `Daily/`. You type `night` and get a short wrap-up and a first look at tomorrow. You type `sunday` and the week is reviewed and reset. The routines do not run by themselves until you set a timer (section 3c); typing the word always works.
+- **A ledger per life area** (`Ledgers/<area>.md`, made by `setup.py` from your areas answer). The someday list for each area, one row per line. *Example:* under Health: "book a dentist visit `due:2026-03-01` `p2`". New captures land in `LEDGER.md` first; the Sunday reset files each into its area. Finished rows move to Done, never deleted.
+- **Backups** (`backup.py`; switch `backup`). A full dated copy of your vault in `<vault>-backups`, outside the vault. It keeps seven copies by default and removes the oldest only if you run it with `--prune`. Each copy is the whole vault, so the folder grows. *Example:* after a bad edit, open last night's copy and take the old version of the file.
+
+**The rest, each optional**
+- **People** (`crm.py`; switch `crm`). One note per person in `People/`, with how often you want to be in touch. Only what you would be fine with them reading. *Example:* `crm.py add "A Friend" --cadence 30`, then `crm.py touch "A Friend" "coffee"` after you meet; `crm.py due` lists who is overdue. (This is not the `people` answer in `setup.py`; that one is a switch for a later feature.)
+- **Chat copies** (`chat_copy.py`; switch `chat_copy`). Claude Code deletes chats after about 30 days. This copies every chat to your private folder, as the original and as readable markdown. It stays on your computer; nothing is uploaded. *Example:* in June you look for how you solved a problem in March, and the chat is still there.
+- **Folder snapshots** (`folder_snapshot.py`; switch `snapshot`, off by default; also list the folders under `[snapshot] sources`). A local git history of folders you choose. It copies small text and code files, commits when something changed, and never pushes. It does not back up your vault. *Example:* list your `scripts` folder, and later see what you changed last Tuesday.
+- **A cloud sorter instead of the offline one** (`classifier_provider` set to `openrouter` or `anthropic`, plus a key you keep in your keychain). The offline sorter uses simple rules and is free. A cloud model reads the capture and is surer, so fewer cards wait for you. Every capture goes through the privacy gate first (section 7), and words in `never_send_terms` never leave your computer. *Example:* the offline rules only match words like "call" or "meeting" and always ask you; a cloud model reads the whole note, so a clear one is filed without a question.
+- **Basic voice chat.** Instructions only: the kit does not ship a voice program (see `TIERS.md`). *Example:* you follow the steps and talk to Claude from your desk.
+- **Reel reader** (`reel_reader.py`; switch `reel_reader`; 60% tier). Reads a public video: it downloads it, transcribes the voice with Groq, and makes one sheet of a few frames for the assistant to read. Needs yt-dlp, ffmpeg and a Groq key. The audio goes to Groq, so public videos only. *Example:* paste a link to a talk and ask for its main ideas.
+
+**Always on:** the privacy gate. It is not a choice (section 7).
+
 ## 2. The three layers (never mixed)
 1. **Raw**: sources you save (articles, transcripts). Read-only.
 2. **Wiki**: the assistant's. It writes summaries and concept pages from Raw and from your notes.

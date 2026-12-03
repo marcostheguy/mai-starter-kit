@@ -2,6 +2,8 @@
 
 ## Unreleased (v0.4, block 3)
 
+0b. **More detail on each yes/no choice (friend-kit row 9).** New `docs/TUTORIAL.md` section 1b: for each of the ten picker pieces, what it does, one example, and its switch, written from what the scripts do (for example: the offline sorter marks every card unsure, so each waits for your `ok`; the `people` answer in `setup.py` is a switch with nothing behind it yet). `start kit` points to it. 2 new tests check every script and switch it names exists.
+
 0a. **All setup questions in one message (friend-kit row 3).** `start kit` now sends one message with every setup question (system, new or existing vault, the seven `setup.py` questions, the picker) and the friend answers in one reply; Claude writes the answers file and runs `setup.py --answers`, so nothing is asked twice. Run by hand, `setup.py` now prints the full list of questions before it starts asking. 2 new tests.
 
 0. **Refresh merge fixes (2026-12-03).** `know_backfill.py` gained `--dry-run` (reads and counts, writes nothing) so the clean-room test passes; a comment in `know_hook.py` no longer trips the scrub check.

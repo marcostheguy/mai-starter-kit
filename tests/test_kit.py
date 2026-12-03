@@ -949,3 +949,31 @@ class OneMessageQuestionsTests(unittest.TestCase):
             head = r.stdout.split("Now one at a time")[0]
             for n in range(1, 8):
                 self.assertIn("  %d. " % n, head)
+
+
+class ChoiceDetailTests(unittest.TestCase):
+    """TUTORIAL 1b describes each choice, and only things that exist."""
+
+    def section(self):
+        t = (ROOT / "docs" / "TUTORIAL.md").read_text(encoding="utf-8")
+        a = t.index("## 1b. The choices, in detail")
+        return t[a:t.index("## 2. ", a)]
+
+    def test_every_script_and_switch_named_exists(self):
+        import re
+        s = self.section()
+        for name in set(re.findall(r"`([a-z_]+\.py)`", s)) - {"setup.py"}:
+            self.assertTrue((ROOT / "scripts" / name).exists(), name)
+        modules = tomllib.loads((ROOT / "config.example.toml").read_text())["modules"]
+        found = set()
+        for m in re.finditer(r"switch(?:es)? ((?:`[a-z_]+`(?:, )?)+)", s):
+            found |= set(re.findall(r"`([a-z_]+)`", m.group(1)))
+        self.assertGreaterEqual(len(found), 7)
+        for sw in found:
+            self.assertIn(sw, modules, sw)
+
+    def test_every_picker_item_has_an_example(self):
+        s = self.section()
+        self.assertGreaterEqual(s.count("*Example:*"), 10)      # four starters + six optional pieces
+        rb = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("docs/TUTORIAL.md` section 1b", rb)
