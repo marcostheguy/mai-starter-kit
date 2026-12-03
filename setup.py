@@ -140,6 +140,12 @@ def refresh_kit_path(vault, dry):
     new = kit_path()
     old = rec.read_text(encoding="utf-8").strip() if rec.exists() else ""
     changed = 0
+    for rel in KIT_FILES:                         # a kit file that still holds the blank gets it filled (only the blank)
+        f = vault / rel
+        if f.is_file() and "{{KIT}}" in f.read_text(encoding="utf-8"):
+            changed += 1
+            if not dry:
+                f.write_text(f.read_text(encoding="utf-8").replace("{{KIT}}", new), encoding="utf-8")
     if old and old != new:
         for rel in KIT_FILES:
             f = vault / rel

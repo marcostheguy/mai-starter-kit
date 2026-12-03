@@ -1036,6 +1036,15 @@ class KitPathTests(unittest.TestCase):
         text = mod.fill('py -3 "{{KIT}}/scripts/crm.py" list', {"name": "n", "timezone": "UTC", "areas": "A", "goals": "g"})
         self.assertEqual(text, 'py -3 "D:/Some Folder/the kit/scripts/crm.py" list')
 
+    def test_rerun_fills_a_blank_left_in_a_kit_file(self):
+        with tempfile.TemporaryDirectory() as t:
+            vault, out, a = self.build(t)
+            f = vault / "Prompts" / "sunday.md"
+            f.write_text(f.read_text(encoding="utf-8").replace(ROOT.as_posix(), "{{KIT}}"), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(ROOT / "setup.py"), "--answers", str(a), "--out", str(out)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("{{KIT}}", f.read_text(encoding="utf-8"))
+
     def test_rerun_updates_the_path_and_leaves_friend_notes(self):
         with tempfile.TemporaryDirectory() as t:
             vault, out, a = self.build(t)

@@ -59,7 +59,7 @@ def main():
         r2 = run(["setup.py", "--answers", str(answers)], kit, env)
         check(r2.returncode == 0 and "left alone" in r2.stdout, "re-running setup leaves existing files alone")
         # The kit path: the vault names the kit, so a script line from its rulebook and prompts runs with cwd = the vault.
-        check((vault / "kit-path.txt").read_text(encoding="utf-8").strip() == kit.resolve().as_posix(), "vault records the kit path")
+        check((vault / "kit-path.txt").is_file() and (vault / "kit-path.txt").read_text(encoding="utf-8").strip() == kit.resolve().as_posix(), "vault records the kit path")
         for rel, name in (("Prompts/morning.md", "day_packet.py"), ("CLAUDE.md", "backup.py"), ("CLAUDE.md", "build_log.py")):
             m = re.search(r"python3 (\"[^\"]*%s\"[^`]*)`" % re.escape(name), (vault / rel).read_text(encoding="utf-8"))
             check(bool(m), "%s has a quoted kit-path line for %s" % (rel, name))
