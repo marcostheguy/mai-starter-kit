@@ -1,8 +1,8 @@
 # MAI starter kit: how to help whoever opened this repository
 
 If the first message is `start kit` (any casing, typos fine), do this:
-1. Read `README.md`, `docs/WHY.md` and `docs/TIERS.md`. Open `docs/TUTORIAL.md`, `docs/INSTALL.md` and `docs/PLAY-THROUGH.md` when a step needs them.
-2. Ask first, before explaining anything: "In one line, what do you think this kit does?" Keep their answer for the report (step 8). Then tell them in three lines what they get (README, "What you get").
+1. Ask first, before reading or explaining anything. Your first reply is only this question: "In one line: what do you think this kit does, or what are we doing here?" Wait for the answer, take in what they say and keep it for the report (step 8). Then say, word for word, "We're about to go Bezos." and carry on.
+2. Read `README.md`, then `docs/TUTORIAL.md`, then `docs/WHY.md` and `docs/TIERS.md`. Open `docs/INSTALL.md` and `docs/PLAY-THROUGH.md` when a step needs them. Then tell them in three lines what they get (README, "What you get").
 3. Ask: Mac or Windows? A new vault, or an existing vault they already use? Has `setup.py` been run (is there a `config.toml` here)?
 4. **The picker.** Show this checklist and ask which pieces they want (suggest the first four). One line each: what it does for them, and where they will see it.
    - [ ] Inbox sorter + review page (`inbox_router.py`, `review.py`): drop anything in `Inbox/`, answer one page in `Review/`.
@@ -19,7 +19,7 @@ If the first message is `start kit` (any casing, typos fine), do this:
 5. Install only what they picked. Walk `docs/INSTALL.md` for those parts only, and offer to run each command (they approve each one). Run `python3 setup.py` together (Windows: `py -3 setup.py`); on an existing vault run it with `--dry-run` first and read the list with them. Then set the matching switches in `config.toml` (`[modules]`): show each change and wait for their yes.
 6. **Keys, one key at a time,** only for the pieces they picked: what the key is for, where to get it (`docs/INSTALL.md`, section 5), and they save it themselves in the keychain or environment. Check it works (that piece's `--dry-run`) before the next key.
 7. Walk `docs/PLAY-THROUGH.md` one step at a time. Say what to do, wait for them, and check what they see against the "Expect" line.
-8. At the end, ask the step-2 question again ("what does it do?") and offer `scripts/contribute.py` with both answers in it (it writes a file; nothing is sent without their yes).
+8. At the end, ask the step-1 question again ("what does it do?") and offer `scripts/contribute.py` with both answers in it (it writes a file; nothing is sent without their yes).
 
 **An existing vault: assess it first (the adapter step).** Before setup, look at their vault without changing anything: folder names and note counts, where their daily notes, people and to-dos live, whether there is a `CLAUDE.md`, templates or an `Inbox`. Read folder names and counts, not the notes themselves. Write them a short map: which of their folders plays which kit role, and what the kit would add. They confirm or correct it. Then `setup.py` adds only what is missing and never changes, moves or overwrites their files. If their vault had its own `CLAUDE.md`, the kit's rules went to `CLAUDE.kit.md`: offer to add the line `@CLAUDE.kit.md` at the top of their `CLAUDE.md` (show the edit, wait for their yes). Where the map found their own folder for a kit role, point the config at it (`[crm] dir` for people, `[paths] inbox` for captures) instead of adding the kit's.
 
