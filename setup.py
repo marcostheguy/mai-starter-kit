@@ -147,15 +147,19 @@ def refresh_kit_path(vault, dry):
             if not dry:
                 f.write_text(f.read_text(encoding="utf-8").replace("{{KIT}}", new), encoding="utf-8")
     if old and old != new:
+        # the whole old path only: when the new folder's name starts with the old one (kit -> kit-2),
+        # a plain replace would turn the new path into kit-2-2
+        whole_old = re.compile(re.escape(old) + r"(?=[/\"'`\s]|$)")
         for rel in KIT_FILES:
             f = vault / rel
             if not f.is_file():
                 continue
             t = f.read_text(encoding="utf-8")
-            if old in t:
+            t2 = whole_old.sub(lambda _m: new, t)
+            if t2 != t:
                 changed += 1
                 if not dry:
-                    f.write_text(t.replace(old, new), encoding="utf-8")
+                    f.write_text(t2, encoding="utf-8")
         print("kit moved: updated its path in %d vault file(s) (%s -> %s)" % (changed, old, new))
     if not dry and old != new:
         rec.write_text(new + "\n", encoding="utf-8")

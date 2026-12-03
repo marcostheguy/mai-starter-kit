@@ -51,7 +51,9 @@ def main():
             check((vault / f).exists(), "vault has " + f)
         rule = (vault / "CLAUDE.md").read_text(encoding="utf-8") if (vault / "CLAUDE.md").exists() else ""
         check("{{" not in rule, "rulebook has no unfilled blanks")
-        check(len(rule) <= 7500, "rulebook <= 7500 chars (%d)" % len(rule))
+        # measured with the kit path put back as the blank, so a long folder name can't fail it and the rule text can't grow unseen
+        rule_text = rule.replace(kit.resolve().as_posix(), "{{KIT}}")
+        check(len(rule_text) <= 6800, "rulebook text <= 6800 chars, kit path not counted (%d)" % len(rule_text))
         left = [str(p.relative_to(vault)) for p in vault.rglob("*.md") if "{{" in p.read_text(encoding="utf-8") and p.parent.name != "Templates"]
         check(not left, "no unfilled blanks in vault %s" % left)
         broken = links.check(vault)

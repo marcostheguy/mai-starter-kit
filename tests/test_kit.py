@@ -1036,6 +1036,23 @@ class KitPathTests(unittest.TestCase):
         text = mod.fill('py -3 "{{KIT}}/scripts/crm.py" list', {"name": "n", "timezone": "UTC", "areas": "A", "goals": "g"})
         self.assertEqual(text, 'py -3 "D:/Some Folder/the kit/scripts/crm.py" list')
 
+    def test_move_to_a_folder_whose_name_starts_with_the_old_one(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("kit_setup_kp2", ROOT / "setup.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.ROOT = pathlib.Path("/x/kit-2")                 # moved from /x/kit: the old path is a prefix of the new one
+        with tempfile.TemporaryDirectory() as t:
+            v = pathlib.Path(t)
+            (v / "Prompts").mkdir()
+            (v / "kit-path.txt").write_text("/x/kit\n", encoding="utf-8")
+            (v / "Prompts" / "morning.md").write_text('run "/x/kit/scripts/day_packet.py"\n', encoding="utf-8")
+            (v / "Prompts" / "night.md").write_text('run "/x/kit-2/scripts/day_packet.py"\n', encoding="utf-8")
+            mod.refresh_kit_path(v, False)
+            self.assertEqual((v / "Prompts" / "morning.md").read_text(encoding="utf-8"), 'run "/x/kit-2/scripts/day_packet.py"\n')
+            self.assertEqual((v / "Prompts" / "night.md").read_text(encoding="utf-8"), 'run "/x/kit-2/scripts/day_packet.py"\n')
+            self.assertEqual((v / "kit-path.txt").read_text(encoding="utf-8").strip(), "/x/kit-2")
+
     def test_rerun_fills_a_blank_left_in_a_kit_file(self):
         with tempfile.TemporaryDirectory() as t:
             vault, out, a = self.build(t)
