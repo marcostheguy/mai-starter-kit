@@ -2,6 +2,8 @@
 
 Read this once, then do the guided first day in `PLAY-THROUGH.md`. About 15 minutes. (Or open this folder in the Claude desktop app and type `start kit`: Claude walks you through the docs.)
 
+**Want to know everything the kit can do first?** Pause the tutorial and read the overview, `README.md` (about 5 minutes), then come back here.
+
 **A note on health content.** The kit's author works in health care, so some parts (the privacy gate's health-record markers, the rule about no health records in the vault, the judgment-calls section) are written for health-care professionals. If you are not one, you can skim them. The rest of the kit does not depend on them.
 
 ## 1. What you are building
@@ -147,6 +149,12 @@ Before any text goes to a cloud model or a web service, a script calls the gate 
 - Tune it in `[privacy]` in `config.toml`: your own words (`extra_terms`), extra health words, words you use innocently (`allow_terms`), categories on or off.
 - Check any file yourself: `python3 scripts/privacy_check.py some-file.md` (Windows: `py -3 scripts\privacy_check.py some-file.md`). In your own scripts: `privacy.gate(cfg, text, "what it is for")` before the text leaves.
 It is a net with holes, not a guarantee. It misses what it was not told about, and it is no substitute for your judgment. The kit still says: no health-care records and nothing about other people's private lives in the vault.
+
+**Be honest with yourself about the filter.**
+- It is only as good as you tune it, and tuning takes real time. Run `privacy_check.py` on a week of your own notes, add your own never-send words, and run it again until it stops missing things. Plan for that time; it is not a one-minute setting.
+- It does not see your own chats with Claude. Anything you type to a cloud model leaves your machine, and you are already splashing more of your data around than you can picture: the filter only narrows that.
+- Turn model training off with your AI provider. In Claude, ask it: "how do I turn off training?" and do what it says.
+- Providers keep copies of chats for a while even with training off, and how long depends on your plan. Check your provider's own privacy page; don't take the kit's word for it.
 
 ## 7b. The know layer (experimental, v0.4)
 The privacy gate decides what may leave. The know layer records what did. Each record holds names, counts and labels, never your words, and stays in `<vault>-private/know/`, one file per day.
