@@ -936,6 +936,11 @@ def _write_receipt_card(dir_path, session_id, cwd, classes, label):
 # ---------------------------------------------------------------------------
 
 def main():
+    # --help, or a terminal on stdin (run by hand, not by Claude Code): print the usage and exit,
+    # instead of waiting forever for a payload that will never come (fix 2026-12-03).
+    if any(a in ("-h", "--help") for a in sys.argv[1:]) or sys.stdin is None or sys.stdin.isatty():
+        print((__doc__ or "").strip())
+        sys.exit(0)
     try:
         dir_path = _know_dir()
 

@@ -35,6 +35,22 @@ class HookScriptTests(unittest.TestCase):
         )
         return r.returncode, r.stdout, r.stderr
 
+    def test_help_does_not_wait_for_stdin(self):
+        """--help with an open, never-closed stdin pipe answers at once (it used to hang)."""
+        hook_script = ROOT / "scripts" / "know_hook.py"
+        p = subprocess.Popen([sys.executable, str(hook_script), "--help"],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            rc = p.wait(timeout=10)          # stdin stays open: only the --help path can return here
+            out = p.stdout.read()
+        finally:
+            if p.poll() is None:
+                p.kill()
+            for f in (p.stdin, p.stdout, p.stderr):
+                f.close()
+        self.assertEqual(rc, 0)
+        self.assertIn("mai_know hook", out)
+
     def _read_cards(self, know_dir):
         """Read today's cards from know_dir. Returns list of dicts."""
         today = datetime.date.today().isoformat()
