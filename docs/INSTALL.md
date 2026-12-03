@@ -131,3 +131,13 @@ Nothing is scheduled by default. The kit does not run in the background.
 | Chat audit (`chat_audit.py`) | only when you run it, or on a timer |
 | Schedules (`schedules.py status`) | only when you run it; it reads, never schedules (TUTORIAL 3c turns each schedule on, one at a time) |
 | Contribute (`contribute.py`) | only when you run it; nothing is sent without your typed yes |
+
+## 7. Claude Code hook (knows where your Claude Code work went)
+
+The hook writes a routing card for every Claude Code tool call, prompt and session event — names and counts only, never text. It runs as a Claude Code hook, not a schedule.
+
+1. Run `python3 scripts/know_report.py hook`. It prints a JSON block with seven hook entries.
+2. Merge the block into `~/.claude/settings.json` (create the file if it does not exist): each event under `"hooks"` holds a list. If an event is already there (another tool's hook), add the new group to its list instead of replacing it.
+3. To turn the hook off: `touch <private_dir>/know/OFF` (the config is read at hook start; delete the OFF file to turn it back on).
+4. Backfill old chats: `python3 scripts/know_backfill.py` (writes cards in `know/backfill/`, never the live folder).
+5. Include backfill cards in the day report: `python3 scripts/know_report.py day --with-backfill`.

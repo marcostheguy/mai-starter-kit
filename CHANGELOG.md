@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased (v0.4, block 3)
+
+16. **Claude Code hook (`scripts/know_hook.py`).** A universal hook for Claude Code that writes a routing card for every tool call, prompt and session event (7 events: PostToolUse, PostToolUseFailure, UserPromptSubmit, Stop, SubagentStop, SessionStart, SessionEnd). Case-blind class matching; Windows paths, PowerShell and Bash paths treated the same. OFF file turns it off (`touch <private_dir>/know/OFF`). Runs with `python3 -I -S` (stdio only, no dependencies). Never records prompt text, tool content, API keys or URLs; source: `"hook"`.
+
+17. **`know_report.py hook` subcommand.** Writes `classes.json` (vault-relative prefixes resolved to absolute) and prints the 7 hook entries as JSON ready for `~/.claude/settings.json`. Never edits settings.json itself. Prints the OFF-file undo line.
+
+18. **Backfill (`scripts/know_backfill.py`).** Reads Claude Code's own transcripts under `~/.claude/projects` (`<project>/<session>.jsonl`, one record per line, subagent transcripts included) and writes backfill cards (`bf: 1`, in `know/backfill/`) on their original local dates. Reruns are byte-identical: day files are merged by card id and swapped in. Refuses output outside `know/backfill/` or a temp folder.
+
+19. **Case-blind classify (`kitlib/know.py`).** `classify()` now matches folder prefixes case-blind (lower-case both sides, `\` → `/`), same rule as the hook — one matching rule across the kit.
+
+20. **`know_report.py day` counts hook cards.** Hook and gateway cards (same folder) are counted together. Backfill cards (`bf: 1`) are included only with `--with-backfill`, and only before the first live hook card's time (no day counts twice).
+
+21. **Tests: 29 new.** `tests/test_know_hook.py`: hook event cards, OFF file, canary redaction (prompt, tool input, tool output, URL, API key), case-blind path classification, Windows paths, backfill with bf:1 on original dates, idempotent rerun, bad-output-refused, `hook` subcommand output, and 2 new case-blind tests in `tests/test_know.py`. All 230 tests pass.
+
+22. **Block 3 review round (2026-12-02).** Two bugs the tests hid, found by running on real data: the backfill read a made-up `.json` chat format and wrote 0 cards from real transcripts (now 42k cards from 1,067 transcripts in 9 s on the maintainer's Mac), and `know_report.py hook` printed a flat object per event, which `settings.json` rejects (now `event -> [ {matcher, hooks: [...]} ]`, and INSTALL says merge, not replace). Codex's review: UTC stamps now land on the local day (an event after 19:00 in Toronto was filed under tomorrow) and malformed lines are skipped and counted instead of stopping the run (both fixed); a `never` folder showing its own declared name in a card, MCP tool names in cards, and `classes.json` holding folders outside the vault are by design (cards stay in the private folder; reports carry counts only). Tests on the real transcript shape; 228 pass.
+
 ## Unreleased (v0.4, blocks 1-2, post-Codex fixes)
 
 12. **Block 2 review fixes (2026-11-30).**

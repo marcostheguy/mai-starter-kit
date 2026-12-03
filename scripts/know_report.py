@@ -2,12 +2,14 @@
 """The know layer's reports: where your data went, and that it was enough.
 Names and counts only, never text.
 
-  know_report.py day [YYYY-MM-DD]       summary line and per-project table (the default)
+  know_report.py day [YYYY-MM-DD] [--with-backfill]  summary line and per-project table
   know_report.py card ID                 one routing card as a markdown table
-  know_report.py project NAME [--days N] [--write]  build cards newest first, with linked routing cards
+  know_report.py project NAME [--days N] [--write]  build cards newest first
+  know_report.py hook                    write classes.json; print hook entries for settings.json
 """
 import collections
 import datetime
+import json
 import pathlib
 import sys
 
@@ -23,27 +25,129 @@ def _parse_route_decision(val):
         return None
     if isinstance(val, dict):
         return val
-    # Old records: string value → unreadable, count as unknown
+    # Old records: string value -> unreadable, count as unknown
     if isinstance(val, str):
         return {"destinations": [], "action": "unknown"}
     return None
 
 
-def cmd_day(cfg, day_str=None):
-    """Print the day line and per-project table."""
+def _read_hook_cards(cfg, day_str):
+    """Read hook cards from private_dir/know/YYYY-MM-DD.jsonl. Returns (records, skipped)."""
+    d = C.private_dir(cfg) / "know"
+    p = d / ("%s.jsonl" % day_str)
+    if not p.exists():
+        return [], 0
+    by_id = {}
+    skipped = 0
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            skipped += 1
+            continue
+        try:
+            know.validate(rec)
+        except know.KnowError:
+            skipped += 1
+            continue
+        if "id" not in rec:
+            skipped += 1
+            continue
+        by_id[rec["id"]] = rec
+    return list(by_id.values()), skipped
+
+
+def _read_backfill_cards(cfg, day_str):
+    """Read backfill cards from private_dir/know/backfill/YYYY-MM-DD.jsonl."""
+    d = C.private_dir(cfg) / "know" / "backfill"
+    p = d / ("%s.jsonl" % day_str)
+    if not p.exists():
+        return [], 0
+    by_id = {}
+    skipped = 0
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            skipped += 1
+            continue
+        try:
+            know.validate(rec)
+        except know.KnowError:
+            skipped += 1
+            continue
+        if "id" not in rec:
+            skipped += 1
+            continue
+        by_id[rec["id"]] = rec
+    return list(by_id.values()), skipped
+
+
+def _first_hook_time(cfg):
+    """Earliest time of a live hook card (source='hook', NOT in backfill)."""
+    d = C.private_dir(cfg) / "know"
+    if not d.is_dir():
+        return None
+    earliest = None
+    for f in sorted(d.glob("*.jsonl")):
+        day_str = f.stem
+        records, _ = _read_hook_cards(cfg, day_str)
+        for r in records:
+            if r.get("source") == "hook":
+                t = r.get("time")
+                if t and (earliest is None or t < earliest):
+                    earliest = t
+    return earliest
+
+
+def cmd_day(cfg, day_str=None, with_backfill=False):
+    """Print the day line and per-project table. Reads hook cards (same folder)
+    and gateway cards together. Backfill cards only with --with-backfill."""
     if day_str is None:
         day_str = datetime.date.today().isoformat()
+
+    # Read gateway cards
     try:
-        records, skipped = know.read_day(cfg, day_str)
+        gateway_records, gateway_skipped = know.read_day(cfg, day_str)
     except know.KnowError as e:
         print("error: %s" % e, file=sys.stderr)
         return 2
-    if not records:
+
+    # Read hook cards (same folder, different source)
+    hook_records, hook_skipped = _read_hook_cards(cfg, day_str)
+
+    # Read backfill cards (only with --with-backfill)
+    backfill_records = []
+    backfill_skipped = 0
+    if with_backfill:
+        backfill_records, backfill_skipped = _read_backfill_cards(cfg, day_str)
+        # Filter: only backfill cards before the first live hook card's time
+        first_hook = _first_hook_time(cfg)
+        if first_hook:
+            backfill_records = [r for r in backfill_records
+                                if r.get("time", "") < first_hook]
+
+    # Merge: gateway + hook + backfill, latest per id wins
+    all_records = list(gateway_records) + list(hook_records) + list(backfill_records)
+    # Hook and gateway share the same file; only count skipped once
+    total_skipped = max(gateway_skipped, hook_skipped) + backfill_skipped
+
+    if not all_records:
         msg = "nothing recorded"
-        if skipped > 0:
-            msg += "\n%d unreadable line%s skipped" % (skipped, "s" if skipped != 1 else "")
+        if total_skipped > 0:
+            msg += "\n%d unreadable line%s skipped" % (total_skipped, "s" if total_skipped != 1 else "")
         print(msg)
         return 0
+
+    by_id = {}
+    for r in all_records:
+        by_id[r["id"]] = r
+    records = list(by_id.values())
+
     print(know.day_line(records))
 
     # enforce=false: count cards where route_decision differs from real destinations/action
@@ -63,7 +167,6 @@ def cmd_day(cfg, day_str=None):
             if real_action != rd_action:
                 would_count += 1
             elif real_dests != rd_dests:
-                # Check if destination kind differs (local, cloud, hold)
                 def kind_of(d):
                     if d == "hold":
                         return "hold"
@@ -79,8 +182,8 @@ def cmd_day(cfg, day_str=None):
         if would_count:
             print("would have held or moved %d calls" % would_count)
 
-    if skipped > 0:
-        print("%d unreadable line%s skipped" % (skipped, "s" if skipped != 1 else ""))
+    if total_skipped > 0:
+        print("%d unreadable line%s skipped" % (total_skipped, "s" if total_skipped != 1 else ""))
 
     # Per-project table
     rcs = [r for r in records if r.get("type") == "routing_card"]
@@ -112,8 +215,20 @@ def cmd_day(cfg, day_str=None):
 
 
 def cmd_card(cfg, card_id):
-    """Print one routing card as markdown. Searches all days."""
+    """Print one routing card as markdown. Searches all days (gateway, hook, backfill)."""
     records, _ = know.read_all(cfg)
+    # Also read hook cards from all days
+    d = C.private_dir(cfg) / "know"
+    if d.is_dir():
+        for f in sorted(d.glob("*.jsonl")):
+            hook_recs, _ = _read_hook_cards(cfg, f.stem)
+            records.extend(hook_recs)
+        # Backfill
+        bf_dir = d / "backfill"
+        if bf_dir.is_dir():
+            for f in sorted(bf_dir.glob("*.jsonl")):
+                bf_recs, _ = _read_backfill_cards(cfg, f.stem)
+                records.extend(bf_recs)
     for rec in records:
         if rec["id"] == card_id and rec.get("type") == "routing_card":
             print(know.card_markdown(rec))
@@ -123,24 +238,19 @@ def cmd_card(cfg, card_id):
 
 
 def cmd_project(cfg, name, days, write):
-    """Show build cards for a project, newest first, with linked routing cards.
-    Build cards are fetched from the days window; linked routing cards are looked up
-    across all days."""
+    """Show build cards for a project, newest first, with linked routing cards."""
     if write:
         buildlog._write_project_log(cfg, name)
         safe = buildlog._safe_project_name(name)
         print("wrote %s" % (buildlog.log_dir(cfg) / "projects" / ("%s.md" % safe)))
         return 0
 
-    # Build cards from the window
     bcs_all, _ = know.read_all(cfg, days)
     bcs = [r for r in bcs_all if r.get("type") == "build_card" and r.get("project") == name]
     if not bcs:
         print("no build cards for project %s" % buildlog._escape_md(name))
         return 0
-    # Linked routing cards from all days
     all_records, _ = know.read_all(cfg)
-    # newest first
     bcs.sort(key=lambda r: r.get("time", ""), reverse=True)
     for bc in bcs:
         print("### %s \u2014 %s" % (bc.get("step", "(no step)"), bc.get("time", "")[:16]))
@@ -179,25 +289,91 @@ def cmd_project(cfg, name, days, write):
     return 0
 
 
+def cmd_hook(cfg):
+    """Write classes.json and print hook entries for Claude Code settings.json.
+    Never edits settings.json itself."""
+    vault = C.vault(cfg)
+    private = C.private_dir(cfg)
+    know_dir = private / "know"
+    know_dir.mkdir(parents=True, exist_ok=True)
+
+    # (a) Write classes.json: vault-relative prefixes become absolute
+    classes_cfg = cfg.get("know", {}).get("classes", {})
+    classes_out = {}
+    for prefix, cls in classes_cfg.items():
+        norm_prefix = prefix.replace("\\", "/").rstrip("/")
+        # If the prefix is already absolute (starts with / or ~ or a drive letter), keep it
+        if pathlib.Path(norm_prefix).is_absolute() or norm_prefix.startswith("~"):
+            resolved = str(pathlib.Path(norm_prefix).expanduser()).replace("\\", "/")
+        else:
+            resolved = str(vault / norm_prefix).replace("\\", "/")
+        classes_out[resolved] = cls
+
+    classes_path = know_dir / "classes.json"
+    classes_path.write_text(json.dumps(classes_out, indent=2, ensure_ascii=False) + "\n")
+    print("wrote %s" % classes_path, file=sys.stderr)
+
+    # (b) Print the 7 hook entries as JSON for settings.json
+    python_exe = sys.executable
+    kit = pathlib.Path(__file__).resolve().parent.parent
+    hook_script = kit / "scripts" / "know_hook.py"
+    know_dir_arg = str(know_dir)
+
+    # Quote paths that contain spaces
+    def quote(p):
+        s = str(p)
+        return '"%s"' % s if " " in s else s
+
+    events = ["PostToolUse", "PostToolUseFailure", "UserPromptSubmit",
+              "Stop", "SubagentStop", "SessionStart", "SessionEnd"]
+    # Claude Code's shape: each event holds a LIST of groups, each group a list of
+    # "hooks"; tool events carry "matcher" on the group (matcher "*" = every tool).
+    hooks = {}
+    for evt in events:
+        command = "%s -I -S %s --know-dir %s" % (
+            quote(python_exe), quote(hook_script), quote(know_dir_arg))
+        group = {"hooks": [{"type": "command", "command": command, "timeout": 5}]}
+        if evt in ("PostToolUse", "PostToolUseFailure"):
+            group = {"matcher": "*", "hooks": group["hooks"]}
+        hooks[evt] = [group]
+
+    print(json.dumps({"hooks": hooks}, indent=2))
+    print("Merge these into the \"hooks\" section of ~/.claude/settings.json. "
+          "Where an event is already listed there, add this group to its list "
+          "instead of replacing it.", file=sys.stderr)
+
+    # (c) Print the undo line
+    off_file = know_dir / "OFF"
+    print("", file=sys.stderr)
+    print("To turn the hook off:  touch %s" % off_file, file=sys.stderr)
+    print("                       (the line above can be pasted into Terminal)", file=sys.stderr)
+    return 0
+
+
 def main(argv=None):
     p = cli.parser(__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd")
     dp = sub.add_parser("day", help="one day's summary")
     dp.add_argument("date", nargs="?", help="YYYY-MM-DD, default today")
+    dp.add_argument("--with-backfill", action="store_true",
+                    help="include backfill cards (before first hook card)")
     cp = sub.add_parser("card", help="one routing card")
     cp.add_argument("id", help="card id")
     pp = sub.add_parser("project", help="build cards for a project")
     pp.add_argument("name", help="project name")
     pp.add_argument("--days", type=int, help="only the last N days")
     pp.add_argument("--write", action="store_true", help="write the project log page")
+    sub.add_parser("hook", help="write classes.json and print hook entries")
     args, cfg = cli.start(p, None, argv)
 
     if args.cmd == "day":
-        return cmd_day(cfg, args.date)
+        return cmd_day(cfg, args.date, getattr(args, "with_backfill", False))
     elif args.cmd == "card":
         return cmd_card(cfg, args.id)
     elif args.cmd == "project":
         return cmd_project(cfg, args.name, args.days, getattr(args, "write", False))
+    elif args.cmd == "hook":
+        return cmd_hook(cfg)
     else:
         # No subcommand: today's summary (read-only, so --dry-run is the same).
         return cmd_day(cfg, None)
