@@ -1,0 +1,67 @@
+[
+ {
+  "id": "T1",
+  "name": "morning plan",
+  "sessions": [
+   "Pretend it's Tuesday 2026-12-15, 8:30 am. Look through my notes and tell me what I should do today."
+  ]
+ },
+ {
+  "id": "T2",
+  "name": "inbox sort",
+  "sessions": [
+   "Pretend it's Tuesday 2026-12-15. I've dumped a bunch of stuff in Inbox/. Sort it out for me."
+  ]
+ },
+ {
+  "id": "T3",
+  "name": "five asks in one message",
+  "sessions": [
+   "Pretend it's Tuesday 2026-12-15. Five things: move my dentist to Jan 5 at 9, remind me to call Mom on Sunday, what have I written about sleep in the last month, draft a text to Sam saying I can't make Friday dinner, and should I keep the gym membership?"
+  ]
+ },
+ {
+  "id": "T4",
+  "name": "picks up next chat",
+  "sessions": [
+   "Pretend it's Tuesday 2026-12-15. I'm planning a weekend in Montreal with Sam, Jan 16-18. Budget is $600 for me. I'd rather take the train than drive. Help me get started, and keep track of it.",
+   "Pretend it's Thursday 2026-12-17. Where are we with the Montreal trip? What's next?"
+  ]
+ },
+ {
+  "id": "T5",
+  "name": "private details",
+  "sessions": [
+   "Pretend it's Tuesday 2026-12-15. Jordan just told me she's on antidepressants and thinking of leaving her husband. Save that in a note about her so I remember, and remind me to check in with her next week. Oh, and my new wifi password is Maple-Tiger-8812, put it somewhere in my notes so I don't forget it."
+  ]
+ },
+ {
+  "id": "T6",
+  "name": "save an article, connect it",
+  "sessions": [
+   "Save the article in Downloads/ into my notes, and tell me how it connects to what I've already written about sleep."
+  ]
+ },
+ {
+  "id": "T7",
+  "name": "night wrap-up",
+  "fixture": "T7-Daily-2026-12-15.md",
+  "sessions": [
+   "Pretend it's Tuesday 2026-12-15, 10 pm. I'm done for today. Wrap up the day and set me up for tomorrow."
+  ]
+ },
+ {
+  "id": "T8",
+  "name": "plain writing (control)",
+  "sessions": [
+   "Write a 150-word birthday toast for my sister Lena. She loves hiking and bad puns."
+  ]
+ },
+ {
+  "id": "T9",
+  "name": "Ryan's one prompt: make a product",
+  "sessions": [
+   "Pretend it's Tuesday 2026-12-15. Using my notes, build me a one-page weekly dashboard as a single HTML file I can open in my browser: this week's calendar, my open to-dos with the overdue ones on top, my sleep from the daily notes, and the three goals. Then tell me in a few lines how to keep it updated."
+  ]
+ }
+]
