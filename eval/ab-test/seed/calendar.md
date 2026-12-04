@@ -4,7 +4,7 @@
 - Mon 12-14 09:00-17:00 studio day (work)
 - Mon 12-14 19:00-21:00 climbing with Sam (Basecamp)
 - Tue 12-15 09:30-10:00 team standup (video)
-- Tue 12-15 10:00-11:00 dentist (Queen St clinic)
+- Tue 12-15 10:00-11:00 dentist (Queen St office)
 - Tue 12-15 10:30-11:30 Brightline client call (video)
 - Tue 12-15 13:00-14:00 lunch with Mom (her place)
 - Tue 12-15 18:30-20:30 pottery class
